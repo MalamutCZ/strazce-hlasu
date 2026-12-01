@@ -1,0 +1,316 @@
+// Hlavní logika: profily, prolog, vesnice, mapa souostroví, výpravy, sbírka a část pro rodiče.
+{
+const $ = s => document.querySelector(s);
+const V = () => $("#view");
+let uklid = null;
+const ukliď = () => { if (uklid) { try { uklid(); } catch (e) {} uklid = null; } vypniVse(); };
+const dosad = (t, p) => t.replace(/\{hrdina\}/g, p.jmeno).replace(/\{drak\}/g, p.drak || "Dráček");
+const nahoda = a => a[Math.floor(Math.random() * a.length)];
+const BIOM = { valley: "forest", swamp: "swamp", forge: "forest", lava: "lava", wind: "ice", cave: "ice", forest: "forest", desert: "lava", harbor: "swamp", thunder: "ice", fire: "lava" };
+const kraj = id => REGIONS.find(r => r.id === SOUND[id].region);
+
+/* ---------- HUD ---------- */
+function hud() {
+  const p = profil(), h = $("#hud");
+  if (!p) { h.hidden = true; return; }
+  h.hidden = false;
+  $("#hudJmeno").textContent = p.jmeno;
+  $("#hudDrak").textContent = p.drak ? "a " + p.drak : "";
+  $("#hudSm").textContent = p.smaragdy;
+  $("#hudSerie").textContent = serie(p);
+  const a = $("#hudArt"); if (stadiumDraka(p) === 0) drawEgg(a); else drawDragon(a, p.skin);
+  $("#bSova").classList.toggle("off", !DB.hlasSovy);
+  $("#bZvuk").textContent = DB.zvuk ? "🔊" : "🔇";
+}
+$("#bSova").onclick = () => { DB.hlasSovy = !DB.hlasSovy; uloz(); hud(); };
+$("#bZvuk").onclick = () => { DB.zvuk = !DB.zvuk; SND.mute = !DB.zvuk; uloz(); hud(); };
+$("#bRodic").onclick = () => obrazovka("rodice");
+$("#bProfil").onclick = () => obrazovka("profily");
+$("#hudArtBtn").onclick = () => obrazovka("vesnice");
+
+/* ---------- sova: dialogové okno ---------- */
+function sova(text, tlacitka) {
+  return new Promise(ok => {
+    const o = $("#sova");
+    o.hidden = false;
+    $("#sovaText").textContent = text;
+    const b = $("#sovaBtns"); b.innerHTML = "";
+    (tlacitka || [{ t: "Dál ▶", v: true }]).forEach((x, i) => {
+      const e = document.createElement("button"); e.className = "btn " + (i ? "ghost" : "gold"); e.textContent = x.t;
+      e.onclick = () => { SND.click(); o.hidden = true; Hlas.zticha(); ok(x.v); }; b.appendChild(e);
+    });
+    Hlas.rekni(text);
+    setTimeout(() => b.firstChild && b.firstChild.focus(), 50);
+  });
+}
+drawOwl($("#sovaArt"));
+
+/* ---------- obrazovky ---------- */
+const OBR = {};
+function obrazovka(id, arg) {
+  ukliď(); window.scrollTo(0, 0);
+  document.body.dataset.obr = id;
+  OBR[id](arg); hud();
+}
+
+/* profily */
+OBR.profily = () => {
+  V().innerHTML = `<section class="panel uzky stred"><div class="art sova-velka" id="pSova"></div><h1>Kdo dnes hraje?</h1>
+    <div class="seznam" id="pSez">${DB.profily.map(p => `<button class="btn big ghost" data-id="${p.id}">${esc(p.jmeno)}${p.drak ? " a " + esc(p.drak) : ""}</button>`).join("")}</div>
+    <button class="btn green" id="pNovy">＋ Nový hrdina</button></section>`;
+  drawOwl($("#pSova"));
+  $("#pSez").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; DB.aktivni = b.dataset.id; uloz(); start(); };
+  $("#pNovy").onclick = () => obrazovka("novy");
+};
+
+/* nový profil – nastavuje dospělý */
+OBR.novy = () => {
+  const vlastni = SOUNDS.filter(s => maObsah(s.id));
+  V().innerHTML = `<section class="panel uzky"><h1>Nový hrdina</h1>
+    <label>Jak se hrdina jmenuje? (stačí přezdívka)<input id="nJm" maxlength="16" autocomplete="off"></label>
+    <h2>Pro dospělého</h2><p class="mala">Zapněte jen hlásky, které má dítě podle logopeda doma cvičit. Ostatní zůstanou spát. Dají se kdykoli změnit v nastavení (⚙).</p>
+    <div class="volby">${vlastni.map(s => `<label class="chip"><input type="checkbox" data-uci="${s.id}" ${s.id === "VOK" ? "checked" : ""}> ${esc(s.name)}</label>`).join("")}</div>
+    <p class="mala">Zakázané hlásky (logoped je zatím zakázal – nepoužijí se ani ve slovech):</p>
+    <div class="volby">${SOUNDS.filter(s => s.id !== "VOK").map(s => `<label class="chip"><input type="checkbox" data-zak="${s.id}"> ${esc(s.label)}</label>`).join("")}</div>
+    <p class="mala">Rozpoznávání slov posílá hlas dítěte do služby Google (Chrome). Pokud nesouhlasíte, slova bude potvrzovat dospělý.</p>
+    <label class="chip"><input type="checkbox" id="nGoogle" checked> Souhlasím s rozpoznáváním řeči přes Google</label>
+    <div class="radek"><button class="btn big" id="nOk">Pokračovat ▶</button>${DB.profily.length ? `<button class="btn ghost" id="nZpet">Zpět</button>` : ""}</div></section>`;
+  $("#nOk").onclick = () => {
+    const p = novyProfil($("#nJm").value.trim().slice(0, 16) || "Hrdina");
+    document.querySelectorAll("[data-uci]").forEach(c => { p.hlasky[c.dataset.uci] = c.checked ? "uci" : "spi"; });
+    document.querySelectorAll("[data-zak]").forEach(c => { if (c.checked) p.hlasky[c.dataset.zak] = "zapec"; });
+    p.google = $("#nGoogle").checked;
+    DB.profily.push(p); DB.aktivni = p.id; uloz(); start();
+  };
+  if ($("#nZpet")) $("#nZpet").onclick = () => obrazovka("profily");
+};
+
+/* prolog */
+OBR.prolog = async () => {
+  const p = profil();
+  V().innerHTML = `<section class="prolog"><div class="hnizdo"><div class="art" id="prVejce"></div></div><div id="prHra"></div></section>`;
+  drawEgg($("#prVejce"));
+  for (const r of SCENES.prolog) {
+    if (r === "@dech") {
+      $("#prVejce").parentElement.hidden = true;
+      await new Promise(ok => { uklid = hraDech($("#prHra"), { p, vejce: true, opak: 2, cil: 2 }, ok); });
+      ukliď(); $("#prHra").innerHTML = ""; $("#prVejce").parentElement.hidden = false; drawDragon($("#prVejce"), p.skin); $("#prVejce").classList.add("vylihl"); SND.level(); continue;
+    }
+    if (r === "@drak") continue;
+    if (r === "@zrcadlo") {
+      $("#prVejce").parentElement.hidden = true;
+      await new Promise(ok => { uklid = hraZrcadlo($("#prHra"), { p, pocet: 2 }, ok); });
+      ukliď(); $("#prHra").innerHTML = ""; $("#prVejce").parentElement.hidden = false; continue;
+    }
+    if (SCENES.prolog[SCENES.prolog.indexOf(r) + 1] === "@drak") {
+      // otázka na jméno draka
+      $("#prHra").innerHTML = `<div class="panel uzky stred"><p class="velky">${esc(dosad(r, p))}</p><input id="prDrak" maxlength="14" placeholder="Jméno draka" autocomplete="off"><button class="btn big" id="prDrakOk">Hotovo</button></div>`;
+      Hlas.rekni(dosad(r, p));
+      await new Promise(ok => { $("#prDrakOk").onclick = ok; $("#prDrak").onkeydown = e => e.key === "Enter" && ok(); });
+      p.drak = $("#prDrak").value.trim().slice(0, 14) || "Jiskra"; uloz(); hud(); $("#prHra").innerHTML = "";
+      continue;
+    }
+    await sova(dosad(r, p));
+  }
+  p.prolog = true; pripis(p, 20); uloz();
+  obrazovka("vesnice");
+};
+
+/* vesnice */
+OBR.vesnice = () => {
+  const p = profil(), d = den(p), spi = p.limit && d.vypravy >= 2;
+  const st = stadiumDraka(p);
+  V().innerHTML = `<section class="vesnice">
+    <div class="vesnice-scena">${vesniceSVG()}<div class="art sova-strom" id="vSova"></div><div class="art drak-vesnice st${st} ${spi ? "spi" : ""}" id="vDrak"></div>
+    <div class="bublina" id="vBub"></div></div>
+    <div class="vesnice-menu">
+      <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
+      <button class="btn big" id="vMapa">🗺 Mapa říše</button>
+      <button class="btn big ghost" id="vSbirka">📖 Kniha tvorů</button>
+    </div>
+    <div class="dnes">Dnes: ${[0, 1].map(i => `<span class="razitko ${d.vypravy > i ? "" : "prazdne"}">${i ? "O" : "R"}</span>`).join("")} ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
+  </section>`;
+  drawOwl($("#vSova")); drawDragon($("#vDrak"), p.skin);
+  const txt = spi ? dosad(nahoda(SCENES.sleep), p) : dosad(nahoda(SCENES.hello), p);
+  $("#vBub").textContent = txt; setTimeout(() => Hlas.rekni(txt), 400);
+  $("#vVyprava").onclick = () => obrazovka("vyprava");
+  $("#vMapa").onclick = () => obrazovka("mapa");
+  $("#vSbirka").onclick = () => obrazovka("sbirka");
+};
+function vesniceSVG() {
+  return `<svg class="vesnice-bg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e8f8ff"/></linearGradient></defs>
+  <rect width="1000" height="420" fill="url(#vs)"/>
+  <ellipse class="mrak" cx="200" cy="60" rx="70" ry="18" fill="#fff" opacity=".85"/><ellipse class="mrak m2" cx="700" cy="40" rx="90" ry="20" fill="#fff" opacity=".75"/>
+  <path d="M0 250 L140 150 L260 230 L400 140 L540 240 L700 160 L860 240 L1000 170 L1000 300 L0 300 Z" fill="#a9c4e4"/>
+  <path d="M0 290 C200 250 400 310 600 280 C800 250 900 290 1000 270 L1000 420 L0 420 Z" fill="#7fc95a"/>
+  <path d="M0 340 C250 320 750 360 1000 330 L1000 420 L0 420 Z" fill="#5fae4e"/>
+  <g transform="translate(560 220)"><rect x="0" y="30" width="90" height="60" fill="#f3dcb0" stroke="#5a3a1a" stroke-width="4"/><path d="M-12 34 L45 -6 L102 34 Z" fill="#c0563a" stroke="#5a3a1a" stroke-width="4"/><rect x="34" y="56" width="22" height="34" fill="#7a4a24"/><rect x="10" y="44" width="16" height="14" fill="#8fd3ff" stroke="#5a3a1a" stroke-width="3"/></g>
+  <g transform="translate(700 236)"><rect x="0" y="24" width="70" height="50" fill="#fff1d6" stroke="#5a3a1a" stroke-width="4"/><path d="M-10 28 L35 -4 L80 28 Z" fill="#4c8de8" stroke="#5a3a1a" stroke-width="4"/><rect x="26" y="46" width="18" height="28" fill="#7a4a24"/></g>
+  <g transform="translate(120 140)"><rect x="40" y="80" width="26" height="170" fill="#6b4423"/><circle cx="54" cy="70" r="80" fill="#3f8f4a"/><circle cx="20" cy="100" r="50" fill="#4ea85a"/><circle cx="100" cy="96" r="50" fill="#2f7a46"/></g>
+  <path d="M300 420 C340 380 380 360 460 350" stroke="#f6e7bf" stroke-width="30" fill="none"/>
+  </svg>`;
+}
+
+/* mapa souostroví */
+OBR.mapa = () => {
+  const p = profil();
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1></div>
+    <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
+  $("#more").innerHTML = REGIONS.map(r => {
+    const pr = postupKraje(p, r.id), ss = SOUNDS.filter(s => s.region === r.id);
+    const zive = ss.some(s => stav(p, s.id) === "uci" || stav(p, s.id) === "mistr");
+    return `<button class="ostrov ${zive ? "zivy" : "spici"}" data-r="${r.id}" style="left:${r.x}%;top:${r.y}%;--sed:${(zive ? 0.6 * (1 - pr) : 1).toFixed(2)}">${islandSVG(r)}<span class="jmeno">${esc(r.name)}</span><span class="hl">${ss.map(s => esc(s.label)).join(" · ")}</span></button>`;
+  }).join("");
+  $("#mZpet").onclick = () => obrazovka("vesnice");
+  $("#more").onclick = e => {
+    const b = e.target.closest("[data-r]"); if (!b) return; SND.click();
+    const r = REGIONS.find(x => x.id === b.dataset.r), ss = SOUNDS.filter(s => s.region === r.id), d = den(p);
+    const spi = p.limit && d.vypravy >= 2;
+    $("#mDetail").hidden = false;
+    $("#mDetail").innerHTML = `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
+      const st = stav(p, s.id), lv = uroven(p, s.id);
+      const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: "Zapečetěno logopedem 🔒" }[st];
+      return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
+        ${st === "uci" ? `<div class="hvezdy">${[1, 2, 3, 4, 5].map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
+        <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
+    }).join("")}</div>`;
+    $("#mDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink }); };
+};
+
+/* sestavení výpravy */
+function krokPro(p, id, lvl, hra) {
+  const s = SOUND[id], L = s.levels[lvl - 1];
+  return Object.assign({ id, lvl, game: hra || L.game, biome: BIOM[kraj(id).kind], tip: L.tip || s.tip }, L, hra ? { game: hra } : {});
+}
+function sestavVypravu(p) {
+  const uci = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "uci");
+  const mistri = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "mistr");
+  const kroky = [{ game: Math.random() < 0.5 ? "dech" : "zrcadlo", rozcvicka: true }];
+  let hl = uci.filter(s => s.id !== "VOK"); if (!hl.length) hl = uci;
+  hl = hl.sort(() => Math.random() - 0.5).slice(0, 2);
+  hl.forEach(s => kroky.push(krokPro(p, s.id, uroven(p, s.id))));
+  if (mistri.length) { const m = nahoda(mistri); kroky.push(krokPro(p, m.id, 3 + Math.floor(Math.random() * 3))); }
+  else { const o = uci.find(s => !hl.includes(s)); if (o) kroky.push(krokPro(p, o.id, uroven(p, o.id))); else if (hl[0] && uroven(p, hl[0].id) > 1) kroky.push(krokPro(p, hl[0].id, uroven(p, hl[0].id) - 1)); }
+  if (hl[0]) { const lv = Math.max(uroven(p, hl[0].id), 1); kroky.push(Object.assign(krokPro(p, hl[0].id, lv), { game: "musle" })); }
+  if (kroky.length < 3) kroky.push({ game: kroky[0].game === "dech" ? "zrcadlo" : "dech", rozcvicka: true });
+  return kroky;
+}
+
+/* výprava */
+OBR.vyprava = async arg => {
+  const p = profil();
+  const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, uroven(p, arg.trenink))] : sestavVypravu(p);
+  const zpravy = []; let zisk = 0;
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="xZpet">← Domů</button><h1 id="xNadpis"></h1><div class="kroky" id="xKroky"></div></div><div id="xHra"></div></section>`;
+  $("#xZpet").onclick = () => obrazovka("vesnice");
+  const kreslKroky = i => $("#xKroky").innerHTML = kroky.map((k, j) => `<i class="${j < i ? "ok" : j === i ? "ted" : ""}"></i>`).join("");
+  const sm0 = p.smaragdy;
+  for (let i = 0; i < kroky.length; i++) {
+    const k = kroky[i]; kreslKroky(i);
+    if (document.body.dataset.obr !== "vyprava") return;
+    const nazev = NAZVY_HER[k.game] + (k.id ? " – " + SOUND[k.id].name : "");
+    $("#xNadpis").textContent = nazev;
+    const uvod = k.rozcvicka ? (k.game === "dech" ? "Nejdřív rozcvička: dračí dech rozfouká mlhu." : "Rozcvičíme pusu v Kouzelném zrcadle.")
+      : k.game === "musle" ? "Kouzelná mušle si pamatuje hlas. Nahraj se a poslechni si, jak ti to jde."
+      : `Letíme do kraje ${kraj(k.id).name}. ${k.game === "souboj" ? "Hlídá ho obluda – poraž ji správnými slabikami!" : k.game === "krystal" ? "Nabij krystal hlásky " + SOUND[k.id].label + "." : "Vrátíme obyvatelům slova."}`;
+    await sova(uvod);
+    if (document.body.dataset.obr !== "vyprava") return;
+    const v = await new Promise(ok => { uklid = HRY[k.game]($("#xHra"), Object.assign({ p }, k), ok); });
+    ukliď();
+    if (k.id && k.game !== "musle") zpravy.push(...zapisVysledek(p, k.id, k.lvl, v.ok, v.celkem));
+    pripis(p, 5); hud();
+  }
+  kreslKroky(kroky.length);
+  const d = den(p);
+  if (!(arg && arg.trenink)) { d.vypravy++; pripis(p, 10); }
+  uloz(); hud(); zisk = p.smaragdy - sm0;
+  $("#xHra").innerHTML = `<div class="panel stred konec"><div class="art" id="xDrak"></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
+    ${d.vypravy >= 2 && !(arg && arg.trenink) ? `<p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
+    <button class="btn big gold" id="xDomu">Domů do vesnice</button></div>`;
+  drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
+  $("#xDomu").onclick = () => obrazovka("vesnice");
+  for (const z of zpravy) {
+    if (z.typ === "uroven") await sova(`Úžasné! ${SOUND[z.id].name} jde tak dobře, že otevíráme další úroveň: ${SOUND[z.id].levels[z.lvl - 1].name}.`);
+    if (z.typ === "mistr") await sova(`Krystal ${SOUND[z.id].label} je skoro celý! Ať se podívá dospělý – potvrdí, že jsi Mistr.`);
+  }
+};
+
+/* sbírka tvorů */
+OBR.sbirka = () => {
+  const p = profil();
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet">← Vesnice</button><h1>Kniha tvorů</h1></div>
+    <div class="sbirka">${Object.keys(MONS).map(k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`).join("")}</div></section>`;
+  document.querySelectorAll(".tvor .art").forEach(a => drawMon(a, a.dataset.m, 0, !p.chyceno[a.dataset.m]));
+  $("#sbZpet").onclick = () => obrazovka("vesnice");
+};
+
+/* část pro rodiče */
+let brana = false;
+OBR.rodice = () => {
+  const p = profil();
+  if (!brana) {
+    const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6);
+    V().innerHTML = `<section class="panel uzky stred"><h1>Jen pro dospělé</h1><p class="velky">Kolik je ${a} + ${b}?</p><input id="gIn" inputmode="numeric" autocomplete="off"><div class="radek"><button class="btn" id="gOk">Vstoupit</button><button class="btn ghost" id="gZpet">Zpět</button></div></section>`;
+    const ok = () => { if (+$("#gIn").value === a + b) { brana = true; OBR.rodice(); } else { $("#gIn").value = ""; $("#gIn").placeholder = "Zkuste znovu"; } };
+    $("#gOk").onclick = ok; $("#gIn").onkeydown = e => e.key === "Enter" && ok(); $("#gZpet").onclick = () => obrazovka(p ? "vesnice" : "profily");
+    return;
+  }
+  if (!p) return obrazovka("profily");
+  const stavy = { spi: "spí", uci: "učí se", mistr: "mistr", zapec: "zapečetěná" };
+  const dnyH = {}; p.historie.forEach(h => { const k = h.d + "|" + h.id; dnyH[k] = dnyH[k] || { d: h.d, id: h.id, ok: 0, c: 0, lvl: h.lvl }; dnyH[k].ok += h.ok; dnyH[k].c += h.celkem; dnyH[k].lvl = h.lvl; });
+  const radky = Object.values(dnyH).sort((x, y) => y.d.localeCompare(x.d)).slice(0, 40);
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="rZpet">← Zpět do hry</button><h1>Pro rodiče – ${esc(p.jmeno)}</h1></div>
+  <div class="rodice">
+    <div class="panel"><h2>Hlásky</h2><p class="mala">Nastavte podle logopeda. Zapečetěné hlásky se nepoužijí ani ve slovech. Ostrovy bez obsahu se připravují.</p>
+      <table class="tab"><thead><tr><th>Hláska</th><th>Stav</th><th>Úroveň</th><th></th></tr></thead><tbody>${SOUNDS.map(s => `<tr><td><b>${esc(s.label)}</b> <small>${esc(s.name)}</small></td>
+      <td><select data-stav="${s.id}">${Object.keys(stavy).filter(k => maObsah(s.id) || k === "spi" || k === "zapec").map(k => `<option value="${k}" ${stav(p, s.id) === k ? "selected" : ""}>${stavy[k]}</option>`).join("")}</select></td>
+      <td>${maObsah(s.id) ? `<select data-lvl="${s.id}">${[1, 2, 3, 4, 5].map(l => `<option ${uroven(p, s.id) === l ? "selected" : ""}>${l}</option>`).join("")}</select>` : "–"}</td>
+      <td>${p.mistrKandidat[s.id] ? `<button class="btn mini gold" data-mistr="${s.id}">Potvrdit Mistra</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
+    <div class="panel"><h2>Hrdina a pravidla</h2>
+      <label>Jméno hrdiny<input id="rJm" value="${esc(p.jmeno)}" maxlength="16"></label>
+      <label>Jméno draka<input id="rDr" value="${esc(p.drak)}" maxlength="14"></label>
+      <label>Přísnost rozpoznávání slov<select id="rPr"><option value="mirna">mírná (doporučeno na začátek)</option><option value="stredni">střední</option><option value="prisna">přísná</option></select></label>
+      <label class="chip"><input type="checkbox" id="rLim" ${p.limit ? "checked" : ""}> Denní limit 2 výpravy (doporučeno)</label>
+      <div class="radek"><button class="btn" id="rUloz">Uložit</button><button class="btn ghost" id="rReset">Povolit ještě jednu výpravu dnes</button></div></div>
+    <div class="panel"><h2>Dračí deník</h2><p class="mala">Úspěšnost = povedené pokusy / všechny pokusy. Úroveň se zvýší po 3 dnech s úspěšností aspoň 80 %.</p>
+      <table class="tab"><thead><tr><th>Den</th><th>Hláska</th><th>Úroveň</th><th>Úspěšnost</th></tr></thead><tbody>${radky.map(r => `<tr><td>${r.d}</td><td>${esc(SOUND[r.id].label)}</td><td>${r.lvl}</td><td>${r.c ? Math.round(r.ok / r.c * 100) + " %" : "–"}</td></tr>`).join("") || `<tr><td colspan="4">Zatím žádné záznamy.</td></tr>`}</tbody></table>
+      <h3>Nahrávky z Kouzelné mušle</h3><div id="rNahr" class="nahravky">Načítám…</div></div>
+    <div class="panel"><h2>Záloha a další zařízení</h2><p class="mala">Zkopírujte kód a vložte ho na jiném zařízení (např. tabletu).</p>
+      <textarea id="rExp" readonly></textarea><button class="btn ghost" id="rKop">Kopírovat kód</button>
+      <textarea id="rImp" placeholder="Sem vložte kód z jiného zařízení"></textarea><button class="btn" id="rImpOk">Načíst kód</button><p class="mala" id="rImpMsg"></p></div>
+    <div class="panel"><h2>Profily</h2><div class="radek"><button class="btn" id="rProf">Přepnout hrdinu</button><button class="btn ghost" id="rNovy">＋ Nový hrdina</button><button class="btn ghost" id="rSmaz">Smazat tento profil</button></div>
+      <p class="mala">Hra doplňuje logopedickou péči, nenahrazuje ji. Obsah cvičení je návrh, který schvaluje logoped.</p></div>
+  </div></section>`;
+  $("#rPr").value = p.prisnost;
+  $("#rExp").value = exportKod(p);
+  $("#rZpet").onclick = () => { brana = false; obrazovka("vesnice"); };
+  document.querySelectorAll("[data-stav]").forEach(s => s.onchange = () => { p.hlasky[s.dataset.stav] = s.value; uloz(); });
+  document.querySelectorAll("[data-lvl]").forEach(s => s.onchange = () => { p.uroven[s.dataset.lvl] = +s.value; p.dobreDny[s.dataset.lvl] = []; uloz(); });
+  document.querySelectorAll("[data-mistr]").forEach(b => b.onclick = () => { p.hlasky[b.dataset.mistr] = "mistr"; delete p.mistrKandidat[b.dataset.mistr]; uloz(); OBR.rodice(); });
+  $("#rUloz").onclick = e => { p.jmeno = $("#rJm").value.trim().slice(0, 16) || p.jmeno; p.drak = $("#rDr").value.trim().slice(0, 14); p.prisnost = $("#rPr").value; p.limit = $("#rLim").checked; uloz(); hud(); e.target.textContent = "Uloženo ✔"; };
+  $("#rReset").onclick = e => { const d = den(p); d.vypravy = Math.min(d.vypravy, 1); uloz(); e.target.textContent = "Hotovo ✔"; };
+  $("#rKop").onclick = async e => { try { await navigator.clipboard.writeText($("#rExp").value); e.target.textContent = "Zkopírováno ✔"; } catch (x) { $("#rExp").select(); e.target.textContent = "Označeno – Ctrl+C"; } };
+  $("#rImpOk").onclick = () => { try { const n = importKod($("#rImp").value); DB.aktivni = n.id; uloz(); $("#rImpMsg").textContent = "Načteno ✔"; hud(); } catch (x) { $("#rImpMsg").textContent = "Kód se nepodařilo přečíst."; } };
+  $("#rProf").onclick = () => { brana = false; obrazovka("profily"); };
+  $("#rNovy").onclick = () => { brana = false; obrazovka("novy"); };
+  let smazat = false;
+  $("#rSmaz").onclick = e => { if (!smazat) { smazat = true; e.target.textContent = "Opravdu smazat? Klikněte znovu"; return; } DB.profily = DB.profily.filter(x => x.id !== p.id); DB.aktivni = DB.profily[0] ? DB.profily[0].id : null; uloz(); brana = false; start(); };
+  Nahravky.seznam(p.id).then(z => {
+    $("#rNahr").innerHTML = z.length ? z.slice(0, 30).map((x, i) => `<button class="btn mini ghost" data-n="${i}">▶ ${esc(x.slovo)} <small>${new Date(x.cas).toLocaleDateString("cs-CZ")}</small></button>`).join("") : "Zatím žádné nahrávky.";
+    $("#rNahr").onclick = e => { const b = e.target.closest("[data-n]"); if (b) Nahravac.pust(z[+b.dataset.n].blob); };
+  }).catch(() => { $("#rNahr").textContent = "Nahrávky nejsou v tomto prohlížeči dostupné."; });
+};
+
+/* ---------- start ---------- */
+function start() {
+  const p = profil();
+  if (!p) return obrazovka(DB.profily.length ? "profily" : "novy");
+  if (!p.prolog) return obrazovka("prolog");
+  obrazovka("vesnice");
+}
+nacti(); SND.mute = !DB.zvuk;
+$("#uvodStart").onclick = () => { SND.ctx(); $("#uvod").hidden = true; Hlas.pripravit(); start(); };
+}

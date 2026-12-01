@@ -5,9 +5,16 @@ Hrdina vrací ukradené hlásky říši Ozvěna, každá vrácená hláska obarv
 
 Hra doplňuje logopedickou terapii, nenahrazuje ji. Obsah (karty hlásek) schvaluje logoped.
 
-## Stav
+## Stav – verze 1
 
-Verze 1 se připravuje: prolog, vesnice se sovou, profily dětí, samohlásky, L, B, V a základní minihry.
+- Prolog: sova Ozvěnka, líhnutí draka dechem, pojmenování draka, Kouzelné zrcadlo.
+- Vesnice se sovou, mapa souostroví (11 krajů, šedé ostrovy se barví podle postupu), Kniha tvorů.
+- Denní výpravy sestavené automaticky (rozcvička, hlavní hlásky, opakování, Kouzelná mušle), limit 2 za den.
+- Hlásky s obsahem: samohlásky, L, B, V – každá 5 úrovní (hláska, slabiky, slova, slova uprostřed, věty).
+- Minihry: Dračí dech (mikrofon), Kouzelné zrcadlo (kamera), Krystal hlásky, Souboj s obludou, Kouzelná slova a Trubadúrova věta (rozpoznávání řeči Google), Kouzelná mušle (nahrávání).
+- Pro rodiče (⚙): stavy hlásek, úrovně, zapečetěné hlásky, přísnost, denní limit, Dračí deník, nahrávky, záloha kódem, více profilů.
+
+Hraje se v Chromu. Mikrofon a kamera vyžadují povolení v prohlížeči; bez nich hru ovládá dospělý tlačítky.
 
 ## Dokumenty
 
@@ -23,3 +30,18 @@ obsah/vzory/   nahrané vzory hlasem rodiče nebo logopeda
 ```
 
 Hra poběží jako web na GitHub Pages (zapne se, až bude první verze hratelná).
+
+## Soubory
+
+```
+index.html       kostra stránky
+css/style.css    vzhled a animace
+js/data.js       kraje, hlásky, úrovně, slova, rozhovory sovy (obsah upravujte zde)
+js/art.js        obludy, srdíčka, arény
+js/kresby.js     drak, sova a ostrovy s pohyblivými částmi
+js/audio.js      zvuky
+js/store.js      profily, postup, nahrávky
+js/media.js      mikrofon, rozpoznávání řeči, nahrávání, kamera, hlas sovy
+js/hry.js        minihry
+js/hra.js        obrazovky a průběh hry
+```

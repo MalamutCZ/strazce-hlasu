@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strážce hlasů</title>
+<meta name="theme-color" content="#2f8f83">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232f8f83'/%3E%3Cpath d='M16 6 L22 16 L16 26 L10 16 Z' fill='%23ffe08a' stroke='%23123f3a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-obr="uvod">
+<div id="nebe" aria-hidden="true"><span class="cl"></span><span class="cl c2"></span><span class="cl c3"></span></div>
+
+<header class="hud" id="hud" hidden>
+  <button class="hud-art" id="hudArtBtn" aria-label="Domů do vesnice"><span class="art" id="hudArt"></span></button>
+  <div class="hud-jm"><b id="hudJmeno"></b> <span id="hudDrak"></span></div>
+  <div class="chip"><span class="gem"></span><b id="hudSm">0</b></div>
+  <div class="chip" title="Série dní"><span class="plamen"></span><b id="hudSerie">0</b></div>
+  <div class="hud-btns">
+    <button class="ib" id="bSova" aria-label="Sova předčítá">🦉</button>
+    <button class="ib" id="bZvuk" aria-label="Zvuky">🔊</button>
+    <button class="ib" id="bProfil" aria-label="Změnit hrdinu">👤</button>
+    <button class="ib" id="bRodic" aria-label="Pro rodiče">⚙</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<div class="uvod" id="uvod">
+  <div class="uvod-obsah">
+    <h1 class="logo"><span>Strážce</span><span>hlasů</span></h1>
+    <p>Zlý Mlčoun ukradl hlásky. Vrátíš je svým hlasem?</p>
+    <button class="btn big gold svit" id="uvodStart">▶ Hrát</button>
+    <p class="mala">Hra doplňuje logopedickou péči, nenahrazuje ji. Nejlépe funguje v prohlížeči Chrome.</p>
+  </div>
+</div>
+
+<div class="sova-okno" id="sova" hidden>
+  <div class="art" id="sovaArt"></div>
+  <div class="sova-bublina"><p id="sovaText"></p><div class="radek" id="sovaBtns"></div></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/kresby.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/store.js"></script>
+<script src="js/media.js"></script>
+<script src="js/hry.js"></script>
+<script src="js/hra.js"></script>
+</body>
+</html>

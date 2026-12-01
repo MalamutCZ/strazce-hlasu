@@ -1,0 +1,111 @@
+// Ukládání: profily dětí a jejich postup (v prohlížeči), nahrávky (IndexedDB).
+const KEY = "strazce-v1";
+const dnes = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+function noveHlasky() {
+  // Výchozí stav je opatrný: samohlásky se cvičí, ostatní hlásky spí, dokud je neodemkne dospělý.
+  const st = {};
+  SOUNDS.forEach(s => { st[s.id] = s.id === "VOK" ? "uci" : "spi"; });
+  return st;
+}
+function novyProfil(jmeno) {
+  return {
+    id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", drak: "", skin: "zeleny",
+    prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
+    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", limit: true, vytvoren: Date.now()
+  };
+}
+let DB = { profily: [], aktivni: null, zvuk: true, hlasSovy: true };
+function nacti() {
+  try { DB = Object.assign(DB, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  DB.profily = (DB.profily || []).map(p => Object.assign(novyProfil(), p, { hlasky: Object.assign(noveHlasky(), p.hlasky || {}) }));
+}
+function uloz() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+function profil() { return DB.profily.find(p => p.id === DB.aktivni) || null; }
+function den(p) { const k = dnes(); return (p.dny[k] = p.dny[k] || { vypravy: 0, minuty: 0 }); }
+function uroven(p, id) { return p.uroven[id] || 1; }
+function stav(p, id) { return p.hlasky[id] || "spi"; }
+function maObsah(id) { return !!(SOUND[id] && SOUND[id].levels); }
+
+// Slovo se nesmí nabídnout, pokud obsahuje zapečetěnou hlásku.
+function slovoPovoleno(p, text) {
+  return !Object.keys(p.hlasky).some(id => p.hlasky[id] === "zapec" && SOUND_RX[id] && SOUND_RX[id].test(text));
+}
+
+// Zápis výsledku cvičení a postup úrovní: 3 dobré dny na úrovni = další úroveň.
+function zapisVysledek(p, id, lvl, ok, celkem) {
+  p.historie.push({ d: dnes(), id, lvl, ok, celkem });
+  if (p.historie.length > 600) p.historie = p.historie.slice(-600);
+  const zprava = [];
+  if (celkem && ok / celkem >= 0.8 && lvl === uroven(p, id) && stav(p, id) === "uci") {
+    const dd = (p.dobreDny[id] = p.dobreDny[id] || []);
+    if (!dd.includes(dnes())) dd.push(dnes());
+    if (dd.length >= 3) {
+      p.dobreDny[id] = [];
+      if (lvl < 5) { p.uroven[id] = lvl + 1; zprava.push({ typ: "uroven", id, lvl: lvl + 1 }); }
+      else { p.mistrKandidat[id] = true; zprava.push({ typ: "mistr", id }); }
+    }
+  }
+  uloz();
+  return zprava;
+}
+function pripis(p, n) { p.smaragdy += n; p.xp += n; uloz(); }
+
+// Postup ostrova 0–1 (pro obarvení světa)
+function postupHlasky(p, id) {
+  const s = stav(p, id);
+  if (s === "mistr") return 1;
+  if (s !== "uci") return 0;
+  return Math.min(0.95, ((uroven(p, id) - 1) + (p.dobreDny[id] || []).length / 3) / 5);
+}
+function postupKraje(p, regionId) {
+  const ss = SOUNDS.filter(s => s.region === regionId);
+  return ss.reduce((a, s) => a + postupHlasky(p, s.id), 0) / ss.length;
+}
+function serie(p) {
+  const d = new Date(); let n = 0;
+  const k = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  if (!(p.dny[k(d)] && p.dny[k(d)].vypravy)) d.setDate(d.getDate() - 1);
+  while (p.dny[k(d)] && p.dny[k(d)].vypravy && n < 999) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function stadiumDraka(p) { if (!p.prolog) return 0; return p.xp < 300 ? 1 : p.xp < 900 ? 2 : p.xp < 2000 ? 3 : 4; }
+
+// Záloha kódem (přenos mezi zařízeními)
+function exportKod(p) { return btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
+function importKod(s) {
+  const p = JSON.parse(decodeURIComponent(escape(atob(String(s).trim()))));
+  if (!p || !p.id) throw new Error("spatny kod");
+  const i = DB.profily.findIndex(x => x.id === p.id);
+  const n = Object.assign(novyProfil(), p);
+  if (i >= 0) DB.profily[i] = n; else DB.profily.push(n);
+  uloz(); return n;
+}
+
+// Nahrávky z Kouzelné mušle – IndexedDB, zůstávají jen v tomto zařízení.
+const Nahravky = {
+  db: null,
+  otevri() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((ok, chyba) => {
+      try {
+        const r = indexedDB.open("strazce-nahravky", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("n", { keyPath: "id" });
+        r.onsuccess = () => { this.db = r.result; ok(this.db); };
+        r.onerror = () => chyba(r.error);
+      } catch (e) { chyba(e); }
+    });
+  },
+  async uloz(z) {
+    const db = await this.otevri();
+    return new Promise(ok => { const t = db.transaction("n", "readwrite"); t.objectStore("n").put(z); t.oncomplete = ok; t.onerror = ok; });
+  },
+  async seznam(profilId) {
+    const db = await this.otevri();
+    return new Promise(ok => {
+      const r = db.transaction("n").objectStore("n").getAll();
+      r.onsuccess = () => ok(r.result.filter(z => z.profil === profilId).sort((a, b) => b.cas - a.cas));
+      r.onerror = () => ok([]);
+    });
+  }
+};

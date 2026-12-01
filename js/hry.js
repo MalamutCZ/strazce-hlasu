@@ -1,0 +1,238 @@
+// Minihry. Každá hra: hra(root, cfg, done) → vrací funkci na úklid.
+// cfg: { p: profil, id: hláska, lvl, items | words | sentences, tip }  done({ ok, celkem })
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nahodne = (a, n) => a.slice().sort(() => Math.random() - 0.5).slice(0, n);
+const cekej = ms => new Promise(r => setTimeout(r, ms));
+
+function jiskry(el, n) {
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < (n || 14); i++) {
+    const s = document.createElement("i"); s.className = "jiskra";
+    s.style.left = (r.left + r.width / 2 + scrollX) + "px"; s.style.top = (r.top + r.height / 2 + scrollY) + "px";
+    s.style.setProperty("--x", (Math.random() * 220 - 110) + "px"); s.style.setProperty("--y", (Math.random() * -180 - 20) + "px");
+    s.style.background = ["#ffd23f", "#5ef2c0", "#ff9a3c", "#9be7ff"][i % 4];
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+function pochvala() { return SCENES.praise[Math.floor(Math.random() * SCENES.praise.length)]; }
+function rodicTlacitka(skryt) {
+  return `<div class="rodic ${skryt ? "skryte" : ""}"><span>Dospělý:</span><button class="btn mini green" data-r="ok">👍 Povedlo se</button><button class="btn mini ghost" data-r="znovu">🔁 Ještě jednou</button></div>`;
+}
+
+/* ---------- Dračí dech ---------- */
+function hraDech(root, cfg, done) {
+  const opak = cfg.opak || 3, cil = cfg.cil || 3;
+  root.innerHTML = `<div class="hra dech">
+    <div class="scena dech-scena"><div class="mlha" id="mlha"></div><div class="art hrdina ${cfg.vejce ? "vejce" : ""}" id="dHero"></div><div class="lucerna" id="luc"></div></div>
+    <div class="ukazatel"><i id="dBar"></i></div>
+    <p class="velky" id="dTxt">Lehni si, ruce na bříško. Až budeš připravený, klepni na Start.</p>
+    <div class="radek"><button class="btn big" id="dStart">▶ Start</button><button class="btn ghost" id="dDrz" hidden>Drž, když fouká (bez mikrofonu)</button></div>
+    <p class="mala" id="dInfo"></p></div>`;
+  const hero = root.querySelector("#dHero");
+  if (cfg.vejce) drawEgg(hero); else drawDragon(hero, cfg.p.skin);
+  let hotovo = 0, nas = 0, prah = 0.05, bezi = false, raf = 0, drzi = false, posl = performance.now();
+  const txt = root.querySelector("#dTxt"), bar = root.querySelector("#dBar");
+  const krok = t => {
+    const dt = (t - posl) / 1000; posl = t;
+    const fouka = drzi || Mic.hlasitost() > prah;
+    hero.classList.toggle("fouka", fouka);
+    if (fouka) nas += dt; else nas = Math.max(0, nas - dt * 0.5);
+    bar.style.width = Math.min(100, nas / cil * 100) + "%";
+    root.querySelector("#mlha").style.opacity = String(1 - (hotovo + Math.min(1, nas / cil)) / opak);
+    if (nas >= cil) {
+      hotovo++; nas = 0; SND.win(); jiskry(hero); root.querySelector("#luc").classList.add("sviti");
+      if (hotovo >= opak) { bezi = false; hero.classList.remove("fouka"); txt.textContent = cfg.vejce ? "Vejce praská!" : "Mlha je pryč! " + pochvala(); setTimeout(() => done({ ok: opak, celkem: opak }), 1400); return; }
+      txt.textContent = `Výborně! Nádech do bříška… a ještě jednou foukej. (${hotovo + 1}/${opak})`;
+    }
+    if (bezi) raf = requestAnimationFrame(krok);
+  };
+  root.querySelector("#dStart").onclick = async () => {
+    root.querySelector("#dStart").hidden = true; txt.textContent = "Chvilku ticho, poslouchám…";
+    const ok = await Mic.zapni();
+    if (ok) {
+      let s = 0; for (let i = 0; i < 12; i++) { s = Math.max(s, Mic.hlasitost()); await cekej(70); }
+      prah = Math.min(0.12, Math.max(0.035, s * 3));
+    } else {
+      root.querySelector("#dInfo").textContent = "Mikrofon není povolený – dospělý drží tlačítko, když dítě fouká.";
+      root.querySelector("#dDrz").hidden = false;
+    }
+    txt.textContent = `Nádech do bříška… a foukej jako drak! (1/${opak})`;
+    bezi = true; posl = performance.now(); raf = requestAnimationFrame(krok);
+  };
+  const drz = root.querySelector("#dDrz");
+  drz.onpointerdown = () => { drzi = true; }; drz.onpointerup = drz.onpointerleave = () => { drzi = false; };
+  return () => { bezi = false; cancelAnimationFrame(raf); Mic.vypni(); };
+}
+
+/* ---------- Kouzelné zrcadlo ---------- */
+function hraZrcadlo(root, cfg, done) {
+  const cviky = nahodne(ZRCADLO, cfg.pocet || 4);
+  root.innerHTML = `<div class="hra zrcadlo">
+    <div class="ram"><video id="zVid" playsinline muted></video><div class="bez-kamery" id="zBez">Vezmi si opravdové zrcátko 🪞</div></div>
+    <div class="cvik"><div class="ico" id="zIco"></div><p class="velky" id="zTxt"></p><div class="odpocet" id="zOdp"></div>
+    <button class="btn big" id="zGo">▶ Začít</button></div></div>`;
+  const vid = root.querySelector("#zVid");
+  Kamera.zapni(vid).then(ok => { root.querySelector("#zBez").hidden = ok; vid.hidden = !ok; });
+  let i = 0, tm = 0;
+  const ukaz = () => { const c = cviky[i]; root.querySelector("#zIco").textContent = c.ico; root.querySelector("#zTxt").textContent = `${i + 1}/${cviky.length}: ${c.t}`; Hlas.rekni(c.t); root.querySelector("#zOdp").textContent = ""; root.querySelector("#zGo").hidden = false; };
+  root.querySelector("#zGo").onclick = () => {
+    root.querySelector("#zGo").hidden = true;
+    let s = cviky[i].s; const o = root.querySelector("#zOdp");
+    o.textContent = s; SND.click();
+    tm = setInterval(() => {
+      s--; o.textContent = s > 0 ? s : "✔";
+      if (s > 0) SND.beep(500, 0.05); else {
+        clearInterval(tm); SND.coin(); jiskry(o, 8); i++;
+        if (i >= cviky.length) setTimeout(() => done({ ok: cviky.length, celkem: cviky.length }), 900);
+        else setTimeout(ukaz, 900);
+      }
+    }, 1000);
+  };
+  ukaz();
+  return () => { clearInterval(tm); Kamera.vypni(); };
+}
+
+/* ---------- Krystal hlásky a Souboj (potvrzuje dospělý) ---------- */
+function hraKarty(root, cfg, done) {
+  const souboj = cfg.game === "souboj";
+  const items = cfg.items.filter(x => slovoPovoleno(cfg.p, x[0]));
+  const max = items.reduce((a, x) => a + x[1], 0);
+  let hp = max, ok = 0, znovu = 0, i = 0, n = 0;
+  const mon = SOUND[cfg.id].monster || "zelik";
+  root.innerHTML = `<div class="hra karty">
+    ${souboj ? `<div class="arena" id="kAr"><div class="deco">${arenaSVG(cfg.biome || "forest")}</div><div class="art hrdina" id="kHero"></div><div class="foe" id="kFoe"><b>${esc(MONS[mon].n)}</b><div class="srdce" id="kHp"></div><div class="art" id="kMon"></div></div></div>`
+      : `<div class="krystal-scena"><div class="krystal" id="kKr"><i id="kFill"></i><span>${esc(SOUND[cfg.id].label)}</span></div><div class="art hrdina maly" id="kHero"></div></div>`}
+    <p class="tip">🦉 ${esc(cfg.tip || SOUND[cfg.id].tip)}</p>
+    <div class="karta" id="kKarta"><span class="w" id="kW"></span><span class="tecky" id="kT"></span></div>
+    <div class="radek"><button class="btn ghost" id="kPosl">🔊 Poslechni</button><button class="btn ghost" id="kNahr">🎙 Nahraj se</button></div>
+    ${rodicTlacitka()}</div>`;
+  drawDragon(root.querySelector("#kHero"), cfg.p.skin);
+  if (souboj) drawMon(root.querySelector("#kMon"), mon);
+  const srdce = () => { if (!souboj) return; const c = Math.min(max, 8), f = hp / max * c; root.querySelector("#kHp").innerHTML = Array.from({ length: c }, (_, k) => heartSVG(Math.max(0, Math.min(1, f - k)))).join(""); };
+  const kreslit = () => {
+    const it = items[i];
+    root.querySelector("#kW").textContent = it[0];
+    root.querySelector("#kT").innerHTML = Array.from({ length: it[1] }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("");
+    if (!souboj) root.querySelector("#kFill").style.height = (ok / max * 100) + "%";
+    srdce();
+  };
+  const strela = () => {
+    const ar = root.querySelector("#kAr"), A = ar.getBoundingClientRect(), h = root.querySelector("#kHero").getBoundingClientRect(), f = root.querySelector("#kMon").getBoundingClientRect();
+    const b = document.createElement("div"); b.className = "koule"; const x0 = h.right - A.left - 30, y0 = h.top - A.top + h.height * 0.4;
+    b.style.left = x0 + "px"; b.style.top = y0 + "px"; ar.appendChild(b); SND.shoot();
+    root.querySelector("#kHero").classList.add("fouka"); setTimeout(() => root.querySelector("#kHero").classList.remove("fouka"), 400);
+    b.animate([{ transform: "translate(0,0) scale(.6)" }, { transform: `translate(${f.left - A.left + f.width / 2 - x0}px,${f.top - A.top + f.height / 2 - y0}px) scale(1.2)` }], { duration: 380, easing: "ease-in" }).onfinish = () => {
+      b.remove(); SND.hit(); const fo = root.querySelector("#kFoe"); fo.classList.remove("zasah"); void fo.offsetWidth; fo.classList.add("zasah"); srdce();
+    };
+  };
+  root.querySelector("#kPosl").onclick = () => items[i] && Hlas.rekni(items[i][0], 0.7);
+  root.querySelector("#kNahr").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "🔴 Nahrávám…";
+    const blob = await Nahravac.nahraj(3000); b.textContent = "🎙 Nahraj se"; b.disabled = false;
+    if (blob) Nahravac.pust(blob);
+  };
+  let konec = false;
+  root.querySelector(".rodic").onclick = e => {
+    const r = e.target.closest("[data-r]"); if (!r || konec) return;
+    if (r.dataset.r === "znovu") { znovu++; Hlas.rekni("Zkus to ještě jednou."); root.querySelector("#kKarta").classList.add("tres"); setTimeout(() => root.querySelector("#kKarta").classList.remove("tres"), 400); return; }
+    ok++; n++; hp--; pripis(cfg.p, 1); SND.coin(); jiskry(root.querySelector("#kKarta"), 8);
+    if (souboj) strela();
+    if (n >= items[i][1]) { i++; n = 0; }
+    if (i >= items.length) {
+      konec = true; Hlas.rekni(pochvala());
+      root.querySelector("#kT").innerHTML = ""; root.querySelector("#kW").textContent = "✔";
+      if (!souboj) root.querySelector("#kFill").style.height = "100%"; srdce();
+      if (souboj) { root.querySelector("#kFoe").classList.add("pryc"); cfg.p.chyceno[mon] = (cfg.p.chyceno[mon] || 0) + 1; uloz(); }
+      else root.querySelector("#kKr").classList.add("plny");
+      setTimeout(() => done({ ok, celkem: ok + znovu }), 1500); return;
+    }
+    kreslit();
+  };
+  kreslit();
+  return () => {};
+}
+
+/* ---------- Kouzelná slova a věty (rozpoznávání řeči) ---------- */
+function hraSlova(root, cfg, done) {
+  const vety = cfg.game === "vety";
+  const zdroj = vety ? cfg.sentences.map(s => ({ t: s[0], klic: s[1], obr: s[2] })) : cfg.words.map(w => ({ t: w[0], obr: w[1], sus: (cfg.sus || {})[w[0]] || [] }));
+  const ukoly = nahodne(zdroj.filter(x => slovoPovoleno(cfg.p, x.t)), vety ? 3 : 5);
+  let i = 0, pokus = 0, ok = 0, chyb = 0;
+  root.innerHTML = `<div class="hra slova">
+    <div class="obrazek" id="sObr"></div>
+    <p class="velky" id="sTxt"></p>
+    <div class="radek"><button class="btn ghost" id="sPosl">🔊 Poslechni</button><button class="btn big mikro" id="sMic">🎤 Řekni to</button></div>
+    <p class="mala" id="sSlysel"></p>
+    ${rodicTlacitka(Rec.umi)}</div>`;
+  const ukaz = () => {
+    const u = ukoly[i]; pokus = 0;
+    root.querySelector("#sObr").textContent = u.obr;
+    root.querySelector("#sTxt").textContent = vety ? u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : u.t);
+    root.querySelector("#sSlysel").textContent = "";
+    root.querySelector(".rodic").classList.toggle("skryte", Rec.umi);
+    setTimeout(() => Hlas.rekni(vety ? "Řekni: " + u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : "Řekni: " + u.t), 0.85), 300);
+  };
+  const dalsi = uspech => {
+    if (uspech) { ok++; pripis(cfg.p, 1); SND.win(); jiskry(root.querySelector("#sObr"), 16); root.querySelector("#sObr").classList.add("ozilo"); Hlas.rekni(pochvala()); }
+    else chyb++;
+    setTimeout(() => {
+      root.querySelector("#sObr").classList.remove("ozilo"); i++;
+      if (i >= ukoly.length) done({ ok, celkem: ok + chyb }); else ukaz();
+    }, 1300);
+  };
+  root.querySelector("#sPosl").onclick = () => Hlas.rekni(ukoly[i].t, 0.75);
+  root.querySelector("#sMic").onclick = async e => {
+    const b = e.currentTarget; if (!Rec.umi) { root.querySelector("#sSlysel").textContent = "Tento prohlížeč neumí rozpoznávat řeč – potvrzuje dospělý."; return; }
+    b.disabled = true; b.classList.add("posloucham"); b.textContent = "👂 Poslouchám…";
+    const r = await Rec.poslouchej(vety ? 7000 : 5000);
+    b.disabled = false; b.classList.remove("posloucham"); b.textContent = "🎤 Řekni to";
+    const u = ukoly[i], sl = r.slysel || [];
+    root.querySelector("#sSlysel").textContent = sl.length ? "Slyšela jsem: " + sl.slice(0, 3).join(" / ") : (r.chyba === "not-allowed" ? "Mikrofon není povolený." : "Nic jsem neslyšela.");
+    let v;
+    if (vety) { const res = u.klic.map(k => vyhodnot(sl, k, [], cfg.p.prisnost)); v = res.every(x => x === "ok") ? "ok" : res.some(x => x === "ok") ? "skoro" : "ne"; }
+    else v = vyhodnot(sl, u.t, u.sus, cfg.p.prisnost);
+    if (v === "ok") return dalsi(true);
+    pokus++;
+    if (v === "skoro") Hlas.rekni("Skoro! Ještě jednou. " + (SOUND[cfg.id].tip || ""));
+    else Hlas.rekni(pokus >= 2 ? "Zkusíme to s tatínkem nebo maminkou." : "Ještě jednou, poslouchám.");
+    if (pokus >= 2) root.querySelector(".rodic").classList.remove("skryte");
+  };
+  root.querySelector(".rodic").onclick = e => { const r = e.target.closest("[data-r]"); if (!r) return; if (r.dataset.r === "ok") dalsi(true); else { pokus++; Hlas.rekni("Zkus to ještě jednou."); if (pokus >= 3) dalsi(false); } };
+  if (!ukoly.length) { setTimeout(() => done({ ok: 0, celkem: 0 }), 10); return () => {}; }
+  ukaz();
+  return () => {};
+}
+
+/* ---------- Kouzelná mušle (nahraj a poslechni si) ---------- */
+function hraMusle(root, cfg, done) {
+  const zdroj = (cfg.words || cfg.items || []).map(x => x[0]).filter(t => slovoPovoleno(cfg.p, t));
+  const slova = nahodne(zdroj, 2);
+  let i = 0, posledni = null, ok = 0;
+  root.innerHTML = `<div class="hra musle">
+    <div class="musle-ico">🐚</div><p class="velky" id="mTxt"></p>
+    <div class="radek"><button class="btn ghost" id="mVzor">🔊 Vzor</button><button class="btn big" id="mNahr">🎙 Nahraj se</button><button class="btn ghost" id="mPust" disabled>▶ Poslechni sebe</button></div>
+    ${rodicTlacitka()}</div>`;
+  const ukaz = () => { root.querySelector("#mTxt").textContent = `Řekni do mušle: ${slova[i]}`; root.querySelector("#mPust").disabled = true; posledni = null; Hlas.rekni("Řekni do mušle: " + slova[i], 0.85); };
+  root.querySelector("#mVzor").onclick = () => Hlas.rekni(slova[i], 0.7);
+  root.querySelector("#mNahr").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "🔴 Nahrávám…";
+    posledni = await Nahravac.nahraj(3500); b.disabled = false; b.textContent = "🎙 Nahraj se";
+    if (posledni) { root.querySelector("#mPust").disabled = false; await cekej(200); Hlas.rekni(slova[i], 0.7); await cekej(1300); Nahravac.pust(posledni); }
+    else root.querySelector("#mTxt").textContent = "Mikrofon není povolený.";
+  };
+  root.querySelector("#mPust").onclick = () => posledni && Nahravac.pust(posledni);
+  root.querySelector(".rodic").onclick = async e => {
+    const r = e.target.closest("[data-r]"); if (!r) return;
+    if (r.dataset.r === "znovu") { ukaz(); return; }
+    ok++; pripis(cfg.p, 2); SND.coin();
+    if (posledni) await Nahravac.uloz({ id: "n" + Date.now(), profil: cfg.p.id, slovo: slova[i], hlaska: cfg.id, cas: Date.now(), blob: posledni }).catch(() => {});
+    i++; if (i >= slova.length) done({ ok, celkem: ok }); else ukaz();
+  };
+  if (!slova.length) { setTimeout(() => done({ ok: 0, celkem: 0 }), 10); return () => {}; }
+  ukaz();
+  return () => {};
+}
+
+const HRY = { dech: hraDech, zrcadlo: hraZrcadlo, krystal: hraKarty, souboj: hraKarty, slova: hraSlova, vety: hraSlova, musle: hraMusle };
+const NAZVY_HER = { dech: "Dračí dech", zrcadlo: "Kouzelné zrcadlo", krystal: "Krystal hlásky", souboj: "Souboj s obludou", slova: "Kouzelná slova", vety: "Trubadúrova věta", musle: "Kouzelná mušle" };
