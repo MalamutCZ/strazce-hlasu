@@ -526,3 +526,15 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .ik-sova{background-image:url(../img/ui/ik-sova.webp)}.ik-roh{background-image:url(../img/ui/ik-roh.webp)}.ik-roh-vyp{background-image:url(../img/ui/ik-roh-vyp.webp)}
 .ik-profil{background-image:url(../img/ui/ik-profil.webp)}.ik-kniha{background-image:url(../img/ui/ik-kniha.webp)}.ik-ucho{background-image:url(../img/ui/ik-ucho.webp)}.ik-musle{background-image:url(../img/ui/ik-musle.webp)}
 #bSova.off .ik{opacity:.45;filter:grayscale(1)}
+
+/* malovaný drak */
+.drak-obr{position:relative;width:100%;transform-origin:50% 95%;animation:drakDech 3s ease-in-out infinite}
+.drak-obr img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px #0003)}
+@keyframes drakDech{50%{transform:scale(1.02,.985) translateY(1%)}}
+.drak-ohen{position:absolute;right:-28%;top:18%;width:40%;height:22%;border-radius:50%;background:radial-gradient(ellipse at 10% 50%,#fff6b0 0 15%,#ffb02e 40%,#ff4b1f00 72%);opacity:0;transform:scaleX(.2);transform-origin:left center;transition:opacity .15s,transform .25s;pointer-events:none}
+.fouka .drak-ohen{opacity:1;transform:scaleX(1);animation:plamen .25s ease-in-out infinite alternate}
+.spi .drak-obr{animation-duration:5s}.spi .drak-obr img{filter:saturate(.7) brightness(.85) drop-shadow(0 6px 6px #0003)}
+.radost .drak-obr{animation:sovaHop .7s ease-in-out 3}
+/* velikost ve vesnici podle stádia */
+.vesnice-scena.ilustrace .drak-vesnice.st1{width:12%}.vesnice-scena.ilustrace .drak-vesnice.st2{width:17%}.vesnice-scena.ilustrace .drak-vesnice.st3{width:21%}
+.vesnice-scena.ilustrace .drak-vesnice.st4{width:25%}.vesnice-scena.ilustrace .drak-vesnice.st5{width:27%}.vesnice-scena.ilustrace .drak-vesnice.st6{width:29%}

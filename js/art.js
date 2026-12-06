@@ -22,7 +22,7 @@ function put(el, svg, sil) {
 const SKINS = {
   zeleny: { n: "Zelený", price: 0, g: "#4fb86a", l: "#f3e6a8", w: "#2f8f83", r: "#f2c14e" },
   modry: { n: "Modrý", price: 150, g: "#4c8de8", l: "#dff1ff", w: "#2c5aa8", r: "#f2c14e" },
-  zlaty: { n: "Zlatý", price: 400, g: "#e8b33a", l: "#fff3c9", w: "#c0712a", r: "#e2553b" },
+  cerveny: { n: "Červený", price: 400, g: "#d9443a", l: "#ffd98a", w: "#8e2b2b", r: "#f2c14e" },
   ohnivy: { n: "Ohnivý", price: 600, g: "#e0533a", l: "#ffd98a", w: "#8e2b47", r: "#ffd23f" },
   nocni: { n: "Noční", price: 900, g: "#4b4fa6", l: "#9be7ff", w: "#22265e", r: "#5ef2c0" }
 };

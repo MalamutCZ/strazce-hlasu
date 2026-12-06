@@ -69,7 +69,8 @@ function serie(p) {
   while (p.dny[k(d)] && p.dny[k(d)].vypravy && n < 999) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-function stadiumDraka(p) { if (!p.prolog) return 0; return p.xp < 300 ? 1 : p.xp < 900 ? 2 : p.xp < 2000 ? 3 : 4; }
+// 0 = vejce, 1–6 = stádia draka podle nasbíraných zkušeností (obrázky img/draci/<barva>-<stádium>.webp)
+function stadiumDraka(p) { if (!p.prolog) return 0; const x = p.xp || 0; return x < 150 ? 1 : x < 400 ? 2 : x < 800 ? 3 : x < 1400 ? 4 : x < 2200 ? 5 : 6; }
 
 // Záloha kódem (přenos mezi zařízeními)
 function exportKod(p) { return btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }

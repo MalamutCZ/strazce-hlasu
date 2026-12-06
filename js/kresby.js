@@ -71,7 +71,14 @@ function dragonSVG(skin, wear, opt) {
   <path d="M194 105 C214 96 236 100 252 104 C236 110 214 114 194 108 Z" fill="#fff6b0" opacity=".9"/></g>
   </svg>`;
 }
-function drawDragon(el, skin, wear) { put(el, dragonSVG(skin, wear)); }
+// malovaný drak: barva podle skinu, velikost podle stádia aktivního profilu
+const DRAK_BARVA = { zeleny: "zeleny", modry: "modry", cerveny: "cerveny", ohnivy: "cerveny", zlaty: "cerveny", nocni: "modry" };
+function drawDragon(el, skin, wear, st) {
+  if (!el) return;
+  if (st == null) { const p = typeof profil === "function" ? profil() : null; st = p ? Math.max(1, stadiumDraka(p)) : 1; }
+  const b = DRAK_BARVA[skin] || "zeleny";
+  el.innerHTML = `<div class="drak-obr st${st}"><img src="img/draci/${b}-${st}.webp" alt="drak"><i class="drak-ohen"></i></div>`;
+}
 
 /* ---------- sova Ozvěnka ---------- */
 function owlSVG() {
