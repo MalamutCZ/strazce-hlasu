@@ -426,9 +426,22 @@ OBR.vyprava = async arg => {
 /* sbírka tvorů */
 OBR.sbirka = () => {
   const p = profil();
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Kniha tvorů</h1></div>
-    <div class="sbirka">${Object.keys(MONS).map(k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`).join("")}</div></section>`;
-  document.querySelectorAll(".tvor .art").forEach(a => drawMon(a, a.dataset.m, 0, !p.chyceno[a.dataset.m]));
+  // tvorové na dvoustranách knihy: 6 na stránku, 12 na dvoustranu
+  const vsichni = Object.keys(MONS), NA = 6, dvoustran = Math.max(1, Math.ceil(vsichni.length / (NA * 2)));
+  let ds = 0;
+  const tvor = k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`;
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Kniha tvorů</h1><span class="sb-pocet">Chyceno ${vsichni.filter(k => p.chyceno[k]).length} z ${vsichni.length}</span></div>
+    <div class="kniha"><div class="strana l" id="sbL"></div><div class="strana p" id="sbP"></div>
+    ${dvoustran > 1 ? '<button class="pl-sip vlevo" id="sbVlevo" aria-label="Předchozí stránky">‹</button><button class="pl-sip vpravo" id="sbVpravo" aria-label="Další stránky">›</button>' : ""}</div></section>`;
+  const kresli = () => {
+    const z = ds * NA * 2;
+    $("#sbL").innerHTML = vsichni.slice(z, z + NA).map(tvor).join("");
+    $("#sbP").innerHTML = vsichni.slice(z + NA, z + NA * 2).map(tvor).join("");
+    document.querySelectorAll(".kniha .tvor .art").forEach(a => drawMon(a, a.dataset.m, 0, !p.chyceno[a.dataset.m]));
+    if ($("#sbVlevo")) { $("#sbVlevo").disabled = ds === 0; $("#sbVpravo").disabled = ds === dvoustran - 1; }
+  };
+  kresli();
+  if ($("#sbVlevo")) { $("#sbVlevo").onclick = () => { ds--; SND.click(); kresli(); }; $("#sbVpravo").onclick = () => { ds++; SND.click(); kresli(); }; }
   $("#sbZpet").onclick = () => obrazovka("vesnice");
 };
 

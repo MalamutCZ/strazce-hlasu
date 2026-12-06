@@ -419,3 +419,22 @@ body[data-obr="rodice"]{background:url(../img/pozadi/rodice.webp) center top/cov
 /* záře hlavního tlačítka bez obdélníku: pulzuje stín obrázku */
 .btn.svit{animation:svit2 1.6s ease-in-out infinite}
 @keyframes svit2{50%{filter:drop-shadow(0 0 16px #ffe08a) drop-shadow(0 4px 3px #3a2a1a66) brightness(1.06)}}
+
+/* Kniha tvorů: tvorové na stránkách ilustrované knihy */
+.kniha{position:relative;aspect-ratio:2752/1536;background:url(../img/pozadi/kniha.webp) center/cover no-repeat;border-radius:20px;box-shadow:0 12px 26px #3a2a1a50;container-type:inline-size}
+.kniha .strana{position:absolute;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:1.5cqw}
+.kniha .strana.l{left:26%;right:51.5%}.kniha .strana.p{left:52.5%;right:25.5%}
+.kniha .tvor{background:none;border:0;box-shadow:none;padding:0;display:grid;justify-items:center;align-content:center;gap:0;text-align:center;color:#4a3420}
+.kniha .tvor .art{width:min(7.5cqw,110px)}
+.kniha .tvor b{font:900 clamp(10px,1.35cqw,17px) "Cinzel",serif;line-height:1.1}
+.kniha .tvor small{font-size:clamp(8px,1cqw,13px);color:#8a6a4a;line-height:1.1}
+.kniha .tvor.ne .art{opacity:.45;filter:sepia(1) brightness(.7)}
+.kniha .pl-sip{top:50%}.kniha .pl-sip:disabled{opacity:.35;cursor:default}
+.sb-pocet{margin-left:auto;font-weight:900;color:var(--ink)}
+@media(max-width:600px){
+  .sb-pocet{width:100%;margin-left:0;text-align:center}
+  .kniha{aspect-ratio:auto;background:none;box-shadow:none}
+  .kniha .strana{position:static;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:none;gap:12px;margin-bottom:12px;border-style:solid;border-color:transparent;border-width:22px;border-image:url(../img/ui/pergamen.webp) 90 fill / 22px stretch}
+  .kniha .tvor .art{width:90px}.kniha .tvor b{font-size:15px}.kniha .tvor small{font-size:12px}
+  .kniha .pl-sip{position:static;transform:none;margin:0 8px}
+}
