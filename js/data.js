@@ -108,8 +108,11 @@ const SOUNDS = [
       // 15 dvojic samohlásek (každá samohláska 6×, žádná dvojice se neopakuje)
       { name: "Dvojice", game: "souboj", items: [["A-E", 1], ["O-U", 1], ["I-A", 1], ["E-O", 1], ["U-I", 1], ["A-O", 1], ["E-I", 1], ["O-A", 1], ["U-E", 1], ["I-O", 1], ["A-U", 1], ["E-U", 1], ["O-I", 1], ["U-A", 1], ["I-E", 1]], tip: "Dvě hlásky za sebou a mezi nimi pusa změní tvar: A dokořán – E úsměv." },
       { name: "Řady", game: "souboj", items: [["A-E-I-O-U", 2], ["AU", 2], ["OU", 2], ["Á-A", 2], ["Ú-U", 2]], tip: "Dlouhou hlásku tahej jako vláček: ÚÚÚ. Krátká je jen ťuk." },
-      { name: "Slova", game: "slova", words: [["auto", "🚗"], ["oko", "👁️"], ["okno", "🪟"], ["opice", "🐒"], ["ovce", "🐑"], ["ucho", "👂"], ["ananas", "🍍"], ["iglú", "🛖"]] },
-      { name: "Dlouhé hlásky", game: "slova", words: [["dům", "🏠"], ["kůň", "🐴"], ["houba", "🍄"], ["moucha", "🪰"], ["autobus", "🚌"], ["dým", "💨"]] },
+      { name: "Slova", game: "slova", words: [["oko", "👁️"], ["okno", "🪟"], ["opice", "🐒"], ["ovce", "🐑"], ["ucho", "👂"], ["ananas", "🍍"], ["iglú", "🛖"]] },
+      // jen slova s opravdu dlouhou samohláskou (á, é, í/ý, ó, ú/ů)
+      { name: "Dlouhé hlásky", game: "slova", words: [["dům", "🏠"], ["kůň", "🐴"], ["dým", "💨"], ["banán", "🍌"], ["kabát", "🧥"], ["motýl", "🦋"], ["sůl", "🧂"], ["váza", "🏺"]], tip: "Dlouhou hlásku tahej jako vláček: důůům." },
+      // dvojhlásky AU a OU zvlášť
+      { name: "Dvojhlásky", game: "slova", words: [["houba", "🍄"], ["moucha", "🪰"], ["autobus", "🚌"], ["auto", "🚗"]], tip: "AU a OU: pusa jede z jednoho tvaru do druhého, plynule bez zastavení." },
       { name: "Věty", game: "vety", sentences: [["Opice má ananas.", ["opice", "ananas"], "🐒🍍"], ["Ovce má ucho.", ["ovce", "ucho"], "🐑👂"], ["Au, to bolí!", ["au", "bolí"], "🤕"]] }
     ]
   },
