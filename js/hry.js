@@ -123,9 +123,9 @@ function hraKarty(root, cfg, done) {
   root.innerHTML = `<div class="hra karty">
     ${souboj ? `<div class="arena" id="kAr"><div class="deco">${arenaSVG(cfg.biome || "forest")}</div>${hrdinaPoza(cfg.p, "mluvi", "v-arene")}<div class="art hrdina" id="kHero"></div><div class="foe" id="kFoe"><b>${esc(MONS[mon].n)}</b><div class="srdce" id="kHp"></div><div class="art" id="kMon"></div></div></div>`
       : `<div class="krystal-scena"><div class="krystal" id="kKr"><img class="kr-spi" src="img/hry/krystal-spi.webp" alt=""><img class="kr-zije" id="kFill" src="img/hry/krystal-spi.webp" alt=""><img class="kr-ulomky" src="img/hry/ulomky.webp" alt=""><span class="${SOUND[cfg.id].label.length > 3 ? "dlouhy" : ""}">${esc(SOUND[cfg.id].label)}</span></div>${hrdinaPoza(cfg.p, "mluvi", "u-krystalu")}<div class="art hrdina maly" id="kHero"></div></div>`}
-    <p class="tip">🦉 ${esc(cfg.tip || SOUND[cfg.id].tip)}</p>
+    <p class="tip"><i class="ik ik-sova"></i> ${esc(cfg.tip || SOUND[cfg.id].tip)}</p>
     <div class="karta" id="kKarta"><span class="w" id="kW"></span><span class="tecky" id="kT"></span></div>
-    <div class="radek"><button class="btn ghost" id="kPosl">🔊 Poslechni</button><button class="btn ghost" id="kNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button></div>
+    <div class="radek"><button class="btn ghost" id="kPosl"><i class="ik ik-ucho"></i> Poslechni</button><button class="btn ghost" id="kNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button></div>
     ${rodicTlacitka()}</div>`;
   drawDragon(root.querySelector("#kHero"), cfg.p.skin);
   if (souboj) drawMon(root.querySelector("#kMon"), mon);
@@ -182,7 +182,7 @@ function hraSlova(root, cfg, done) {
   root.innerHTML = `<div class="hra slova">
     <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="obrazek" id="sObr"></div></div>
     <p class="velky" id="sTxt"></p>
-    <div class="radek"><button class="btn ghost" id="sPosl">🔊 Poslechni</button><button class="btn big mikro" id="sMic"><i class="ik ik-mikrofon"></i> Řekni to</button></div>
+    <div class="radek"><button class="btn ghost" id="sPosl"><i class="ik ik-ucho"></i> Poslechni</button><button class="btn big mikro" id="sMic"><i class="ik ik-mikrofon"></i> Řekni to</button></div>
     <p class="mala" id="sSlysel"></p>
     ${rodicTlacitka(Rec.umi)}</div>`;
   const ukaz = () => {
@@ -231,7 +231,7 @@ function hraMusle(root, cfg, done) {
   let i = 0, posledni = null, ok = 0;
   root.innerHTML = `<div class="hra musle">
     <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="musle-ico"><img id="mMusle" src="img/hry/musle.webp" alt="mušle"></div></div><p class="velky" id="mTxt"></p>
-    <div class="radek"><button class="btn ghost" id="mVzor">🔊 Vzor</button><button class="btn big" id="mNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button><button class="btn ghost" id="mPust" disabled>▶ Poslechni sebe</button></div>
+    <div class="radek"><button class="btn ghost" id="mVzor"><i class="ik ik-ucho"></i> Vzor</button><button class="btn big" id="mNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button><button class="btn ghost" id="mPust" disabled><i class="ik ik-musle"></i> Poslechni sebe</button></div>
     ${rodicTlacitka()}</div>`;
   const ukaz = () => { root.querySelector("#mTxt").textContent = `Řekni do mušle: ${slova[i]}`; root.querySelector("#mPust").disabled = true; posledni = null; Hlas.rekni("Řekni do mušle: " + slova[i], 0.85); };
   root.querySelector("#mVzor").onclick = () => Hlas.rekni(slova[i], 0.7);

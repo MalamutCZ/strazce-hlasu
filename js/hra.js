@@ -22,7 +22,7 @@ function hud() {
   if (p.postava) a.innerHTML = `<img src="img/postavy/${p.postava}-portret.webp" alt="">`;
   else if (stadiumDraka(p) === 0) drawEgg(a); else drawDragon(a, p.skin);
   $("#bSova").classList.toggle("off", !DB.hlasSovy);
-  $("#bZvuk").textContent = DB.zvuk ? "🔊" : "🔇";
+  $("#bZvuk").innerHTML = `<i class="ik ik-${DB.zvuk ? "roh" : "roh-vyp"}"></i>`;
 }
 $("#bSova").onclick = () => { DB.hlasSovy = !DB.hlasSovy; uloz(); hud(); };
 $("#bZvuk").onclick = () => { DB.zvuk = !DB.zvuk; SND.mute = !DB.zvuk; uloz(); hud(); };
@@ -183,7 +183,7 @@ OBR.vesnice = () => {
     <div class="vesnice-menu">
       <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
       <button class="btn big" id="vMapa"><i class="ik ik-mapa"></i> Mapa říše</button>
-      <button class="btn big ghost" id="vSbirka">📖 Kniha tvorů</button>
+      <button class="btn big ghost" id="vSbirka"><i class="ik ik-kniha"></i> Kniha tvorů</button>
     </div>
     <div class="dnes">Dnes: ${[0, 1].map(i => `<img class="razitko-obr ${d.vypravy > i ? "" : "prazdne"}" src="img/odmeny/razitko-${i ? "mesic" : "slunce"}.webp" alt="${i ? "odpolední" : "ranní"} výprava" title="${i ? "Odpolední" : "Ranní"} výprava">`).join("")}<img class="truhla-mala ${d.vypravy >= 2 ? "otevrena" : ""}" src="img/odmeny/${d.vypravy >= 2 ? "truhla-otevrena" : "truhla"}.webp" alt="truhla"> ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
   </section>`;

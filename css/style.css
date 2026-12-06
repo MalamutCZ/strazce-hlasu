@@ -523,3 +523,6 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .ik-vlevo{background-image:url(../img/ui/ik-vlevo.webp)}.ik-vpravo{background-image:url(../img/ui/ik-vpravo.webp)}
 .pl-sip .ik{width:62%;height:62%;vertical-align:middle}
 .ib .ik{width:70%;height:70%;vertical-align:middle}
+.ik-sova{background-image:url(../img/ui/ik-sova.webp)}.ik-roh{background-image:url(../img/ui/ik-roh.webp)}.ik-roh-vyp{background-image:url(../img/ui/ik-roh-vyp.webp)}
+.ik-profil{background-image:url(../img/ui/ik-profil.webp)}.ik-kniha{background-image:url(../img/ui/ik-kniha.webp)}.ik-ucho{background-image:url(../img/ui/ik-ucho.webp)}.ik-musle{background-image:url(../img/ui/ik-musle.webp)}
+#bSova.off .ik{opacity:.45;filter:grayscale(1)}
