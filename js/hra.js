@@ -211,6 +211,16 @@ function vesniceSVG() {
   </svg>`;
 }
 
+/* postup k další úrovni: tečky za dobré dny */
+function radekPostupu(p, id) {
+  if (stav(p, id) !== "uci" || !maObsah(id)) return "";
+  const lv = hratelnaUroven(p, id); if (!lv) return "";
+  const { n, dnes: hotovo } = postupDni(p, id), u = dnesniUspesnost(p, id), posl = lv >= SOUND[id].levels.length;
+  const tecky = [0, 1, 2].map(i => `<i class="${i < n ? "plna" : ""}"></i>`).join("");
+  const dnesTxt = hotovo ? "dnes splněno ✔" : u == null ? "dnes ještě necvičeno" : `dnes ${u} % – potřeba aspoň 80 %`;
+  return `<div class="postup-dny"><span class="tecky-dny">${tecky}</span><span>${posl ? "Do Mistra" : "Do úrovně " + (lv + 1)}: ${n} ze 3 dnů · ${dnesTxt}</span></div>`;
+}
+
 /* mapa – společné */
 // stav kraje: zapečeno (všechny hlásky zakázané), živý (aspoň jedna se učí / mistr), spí
 function stavKraje(p, r) {
@@ -225,6 +235,7 @@ function detailKraje(p, r) {
     const popis = { uci: !maObsah(s.id) ? "" : zam ? `Zamčeno – nejdřív zvládni úroveň 1 na ostrově ${esc(co.kraj.name)}` : "Učí se – úroveň " + lv + " z " + s.levels.length + (co ? ` (další úroveň po zvládnutí úrovně ${co.uroven} na ostrově ${esc(co.kraj.name)})` : ""), mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
     return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
       ${st === "uci" && !zam && maObsah(s.id) ? `<div class="hvezdy">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
+      ${radekPostupu(p, s.id)}
       <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
   }).join("")}</div>`;
 }
@@ -441,6 +452,7 @@ OBR.vyprava = async arg => {
   uloz(); hud(); zisk = p.smaragdy - sm0;
   $("#xHra").innerHTML = `<div class="panel stred konec"><div class="konec-scena">${p.postava ? `<img class="hrdina-poza skok" src="img/postavy/${p.postava}-radost.webp" alt="">` : ""}<div class="art" id="xDrak"></div></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
     ${d.vypravy === 2 && !(arg && arg.trenink) ? `<img class="truhla-velka" src="img/odmeny/truhla-otevrena.webp" alt=""><p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
+    ${[...new Set(kroky.filter(k => k.id).map(k => k.id))].map(id => radekPostupu(p, id) ? `<div class="postup-konec"><b>${esc(SOUND[id].name)} – úroveň ${hratelnaUroven(p, id)}</b>${radekPostupu(p, id)}</div>` : "").join("")}
     <button class="btn big gold" id="xDomu">Domů do vesnice</button></div>`;
   drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
   $("#xDomu").onclick = () => obrazovka("vesnice");

@@ -563,3 +563,10 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .zrcadlo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .ram{max-height:80vh;width:100%;justify-self:center;max-width:min(100%,calc(80vh * 470 / 640))}
 @media(max-width:860px){.zrcadlo{grid-template-columns:minmax(0,1fr)}.ram{max-height:68vh;max-width:min(92vw,calc(68vh * 470 / 640))}}
+
+/* postup k další úrovni (3 dobré dny) */
+.postup-dny{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--leather);margin:4px 0;flex-wrap:wrap;justify-content:center}
+.tecky-dny{display:inline-flex;gap:4px}
+.tecky-dny i{width:14px;height:14px;border-radius:50%;border:2px solid var(--leather);background:#e9dcbc}
+.tecky-dny i.plna{background:radial-gradient(circle at 35% 35%,#c9ffe8,#2fd39a)}
+.postup-konec{margin:8px auto;padding:8px 14px;background:#fffaf0aa;border-radius:12px;max-width:480px}

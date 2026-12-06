@@ -77,6 +77,14 @@ function zapisVysledek(p, id, lvl, ok, celkem) {
   uloz();
   return zprava;
 }
+// Kolik dobrých dnů (úspěšnost aspoň 80 % na aktuální úrovni) už má hláska nasbíraných k další úrovni.
+function postupDni(p, id) { const dd = p.dobreDny[id] || []; return { n: Math.min(dd.length, 3), dnes: dd.includes(dnes()) }; }
+// Úspěšnost hlásky dnes na její aktuální úrovni (v procentech, null = dnes necvičeno).
+function dnesniUspesnost(p, id) {
+  const z = p.historie.filter(h => h.d === dnes() && h.id === id && h.lvl === uroven(p, id));
+  const ok = z.reduce((a, h) => a + h.ok, 0), c = z.reduce((a, h) => a + h.celkem, 0);
+  return c ? Math.round(ok / c * 100) : null;
+}
 function pripis(p, n) { p.smaragdy += n; p.xp += n; uloz(); }
 
 // Postup ostrova 0–1 (pro obarvení světa)
