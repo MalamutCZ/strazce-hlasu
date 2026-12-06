@@ -88,7 +88,7 @@ function hraZrcadlo(root, cfg, done) {
   const vid = root.querySelector("#zVid");
   Kamera.zapni(vid).then(ok => { root.querySelector("#zBez").hidden = ok; vid.hidden = !ok; });
   let i = 0, tm = 0;
-  const ukaz = () => { const c = cviky[i]; root.querySelector("#zIco").textContent = c.ico; root.querySelector("#zTxt").textContent = `${i + 1}/${cviky.length}: ${c.t}`; Hlas.rekni(c.t); root.querySelector("#zOdp").textContent = ""; root.querySelector("#zGo").hidden = false; };
+  const ukaz = () => { const c = cviky[i]; const ic = root.querySelector("#zIco"); ic.classList.toggle("anim", !!c.anim); if (c.anim === "jazyk-nahoru") ic.innerHTML = jazykNahoruSVG(); else ic.textContent = c.ico; root.querySelector("#zTxt").textContent = `${i + 1}/${cviky.length}: ${c.t}`; Hlas.rekni(c.t); root.querySelector("#zOdp").textContent = ""; root.querySelector("#zGo").hidden = false; };
   root.querySelector("#zGo").onclick = () => {
     root.querySelector("#zGo").hidden = true;
     let s = cviky[i].s; const o = root.querySelector("#zOdp");

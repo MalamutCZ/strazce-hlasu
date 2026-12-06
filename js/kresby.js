@@ -112,3 +112,50 @@ function islandSVG(r) {
   <ellipse cx="80" cy="60" rx="74" ry="30" fill="${r.top}" stroke="#3a2a1a" stroke-width="4"/>
   ${islandFeature(r.kind)}</svg>`;
 }
+
+/* Animovaná ukázka cviku „jazyk nahoru na hrbolek za horními zuby“ (poloha pro L, T, D, N).
+   Dva pohledy: zepředu (jako v zrcadle) a boční řez pusou. Smyčka 6 s: dole → nahoru → drží → dolů. */
+function jazykNahoruSVG() {
+  // tvary jazyka v bočním řezu mají stejnou stavbu příkazů, aby šly plynule prolnout
+  const dole = "M178,152 C178,124 152,114 122,117 C97,120 74,125 63,129 C57,131 57,139 63,141 C92,147 142,153 178,152 Z";
+  const nahore = "M178,152 C178,112 152,97 122,99 C99,101 78,93 68,90 C62,91 61,99 67,103 C93,124 142,151 178,152 Z";
+  const klic = "0;0.17;0.4;0.83;1", hodnoty = `${dole};${dole};${nahore};${nahore};${dole}`;
+  return `<div class="jazyk-ukazka" role="img" aria-label="Jazyk se zvedne a špičkou se dotkne hrbolku za horními zuby">
+  <svg class="pohled-zepredu" viewBox="0 0 200 170">
+    <defs><clipPath id="jz-pusa"><ellipse cx="100" cy="90" rx="62" ry="44"/></clipPath></defs>
+    <ellipse cx="100" cy="85" rx="86" ry="64" fill="#f2c4a8"/>
+    <ellipse cx="100" cy="88" rx="74" ry="54" fill="#d9707a" stroke="#7a3a2a" stroke-width="3"/>
+    <ellipse cx="100" cy="90" rx="62" ry="44" fill="#5a1c26"/>
+    <path d="M44,74 Q100,30 156,74 L156,82 Q100,50 44,82 Z" fill="#e88a96" clip-path="url(#jz-pusa)"/>
+    <g clip-path="url(#jz-pusa)">
+      <g class="jz-dole"><ellipse cx="100" cy="108" rx="46" ry="16" fill="#f0848e"/><path d="M100,97 L100,114" stroke="#c9586a" stroke-width="2" stroke-linecap="round"/></g>
+      <g class="jz-nahore">
+        <path d="M58,134 C56,100 70,74 100,71 C130,74 144,100 142,134 Z" fill="#c9505e"/>
+        <path d="M100,76 L100,124" stroke="#a83848" stroke-width="3" stroke-linecap="round"/>
+        <path d="M86,84 C82,100 82,112 84,124 M114,84 C118,100 118,112 116,124" stroke="#8f4aa0" stroke-opacity=".55" stroke-width="2" fill="none"/>
+      </g>
+    </g>
+    <g fill="#fffdf6" stroke="#c9bfae" stroke-width="1.5">
+      <rect x="58" y="52" width="14" height="18" rx="5"/><rect x="72" y="48" width="14" height="22" rx="5"/><rect x="86" y="46" width="14" height="24" rx="5"/>
+      <rect x="100" y="46" width="14" height="24" rx="5"/><rect x="114" y="48" width="14" height="22" rx="5"/><rect x="128" y="52" width="14" height="18" rx="5"/>
+      <rect x="64" y="112" width="13" height="15" rx="5"/><rect x="77" y="114" width="13" height="16" rx="5"/><rect x="90" y="115" width="10" height="16" rx="4"/>
+      <rect x="100" y="115" width="10" height="16" rx="4"/><rect x="110" y="114" width="13" height="16" rx="5"/><rect x="123" y="112" width="13" height="15" rx="5"/>
+    </g>
+    <circle class="jz-bod" cx="100" cy="72" r="7" fill="#ffd34d" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <svg class="pohled-zboku" viewBox="0 0 220 200">
+    <path d="M70,8 C46,10 34,28 33,48 L22,66 L34,71 C31,77 32,83 37,87 C31,93 30,101 37,106 C32,112 33,120 40,124 C36,134 38,146 46,154 C60,170 96,176 132,170 L200,170 L200,8 Z" fill="#f2c4a8" stroke="#7a3a2a" stroke-width="2.5"/>
+    <path d="M44,86 C58,76 66,84 70,84 Q112,58 178,80 L198,96 L198,156 C150,158 100,152 64,146 C56,144 46,138 44,128 Z" fill="#7a2a34"/>
+    <path d="M70,84 Q112,58 178,80" fill="none" stroke="#e88a96" stroke-width="7" stroke-linecap="round"/>
+    <path d="M56,86 C55,94 53,104 51,112 C56,113 60,112 62,110 C63,102 64,94 66,86 Z" fill="#fffdf6" stroke="#c9bfae" stroke-width="1.5"/>
+    <path d="M52,140 C52,132 51,124 50,118 C55,117 59,118 61,120 C61,128 61,134 62,141 Z" fill="#fffdf6" stroke="#c9bfae" stroke-width="1.5"/>
+    <path d="M66,86 Q70,82 76,85" fill="none" stroke="#f7a8b4" stroke-width="5" stroke-linecap="round"/>
+    <path d="${dole}" fill="#f0848e" stroke="#b94450" stroke-width="2">
+      <animate attributeName="d" dur="6s" repeatCount="indefinite" keyTimes="${klic}" values="${hodnoty}" calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1"/>
+    </path>
+    <circle class="jz-hrbolek" cx="70" cy="86" r="6" fill="#ffd34d" stroke="#fff" stroke-width="2"/>
+    <path d="M86,40 L73,78" stroke="#3a2410" stroke-width="2" marker-end="url(#sipka-hrb)"/>
+    <defs><marker id="sipka-hrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#3a2410"/></marker></defs>
+    <text x="88" y="36" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#3a2410">hrbolek</text>
+  </svg></div>`;
+}

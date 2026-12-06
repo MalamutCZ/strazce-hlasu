@@ -93,7 +93,7 @@ const SOUND = Object.fromEntries(SOUNDS.map(s => [s.id, s]));
 // Cvičení v Kouzelném zrcadle (motorika jazyka a rtů)
 const ZRCADLO = [
   { ico: "😛", t: "Vyplázni jazyk co nejdál", s: 5 },
-  { ico: "👅", t: "Jazyk nahoru na hrbolek za horními zuby a drž", s: 7 },
+  { ico: "👅", anim: "jazyk-nahoru", t: "Jazyk nahoru na hrbolek za horními zuby a drž", s: 7 },
   { ico: "😋", t: "Olízni si horní ret dokola", s: 6 },
   { ico: "😗", t: "Pusinka – našpul rty", s: 5 },
   { ico: "😁", t: "Velký úsměv se zavřenými zuby", s: 5 },

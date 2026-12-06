@@ -444,3 +444,14 @@ body.ma-kraj[data-obr="vyprava"]{background:linear-gradient(#ffffff40,#ffffff20 
 body.ma-kraj .arena{background:var(--kraj) center 75%/cover no-repeat}
 body.ma-kraj .arena .deco{display:none}
 body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
+
+/* animovaná ukázka cviku „jazyk nahoru“ */
+.cvik .ico.anim{font-size:0;line-height:0}
+.jazyk-ukazka{display:flex;gap:clamp(8px,2vw,20px);justify-content:center;align-items:center;background:#fffaf0;border-radius:16px;padding:8px;box-shadow:inset 0 0 0 2px #e6d3ad}
+.jazyk-ukazka svg{width:clamp(130px,20vw,220px);height:auto}
+.jz-nahore{transform-origin:100px 130px;animation:jzNahoru 6s cubic-bezier(.4,0,.2,1) infinite}
+.jz-dole{animation:jzDole 6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes jzNahoru{0%,17%{opacity:0;transform:translateY(30px) scaleY(.35)}40%,83%{opacity:1;transform:none}100%{opacity:0;transform:translateY(30px) scaleY(.35)}}
+@keyframes jzDole{0%,17%{opacity:1}35%,88%{opacity:0}100%{opacity:1}}
+.jz-bod,.jz-hrbolek{animation:jzBlik 6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes jzBlik{0%,38%{opacity:.25;transform:scale(1)}45%,55%,65%,75%{opacity:1;transform:scale(1.35)}50%,60%,70%,80%{opacity:1;transform:scale(1)}90%,100%{opacity:.25}}
