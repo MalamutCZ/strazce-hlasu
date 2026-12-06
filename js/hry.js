@@ -21,10 +21,23 @@ function rodicTlacitka(skryt) {
 }
 
 /* ---------- Dračí dech ---------- */
+// obrázek vybrané hlavní postavy v póze (cela, mluvi, fouka, radost, bezi); bez postavy prázdný
+function hrdinaPoza(p, poza, cls = "") {
+  return p && p.postava ? `<img class="hrdina-poza ${cls}" data-postava="${p.postava}" src="img/postavy/${p.postava}-${poza}.webp" alt="" draggable="false">` : "";
+}
+function hrdinaNastav(root, poza) {
+  root.querySelectorAll(".hrdina-poza").forEach(i => { const s = `img/postavy/${i.dataset.postava}-${poza}.webp`; if (!i.src.endsWith(s)) i.src = s; });
+}
+// krátká radost hrdiny po správné odpovědi, pak zpět do výchozí pózy
+function hrdinaRadost(root, zpet) {
+  hrdinaNastav(root, "radost"); root.querySelectorAll(".hrdina-poza").forEach(i => { i.classList.remove("skok"); void i.offsetWidth; i.classList.add("skok"); });
+  setTimeout(() => hrdinaNastav(root, zpet), 1200);
+}
+
 function hraDech(root, cfg, done) {
   const opak = cfg.opak || 3, cil = cfg.cil || 3;
   root.innerHTML = `<div class="hra dech">
-    <div class="scena dech-scena"><div class="mlha" id="mlha"></div><div class="art hrdina ${cfg.vejce ? "vejce" : ""}" id="dHero"></div><div class="lucerna" id="luc"></div></div>
+    <div class="scena dech-scena"><div class="mlha" id="mlha"></div>${hrdinaPoza(cfg.p, "cela", "v-dechu")}<div class="art hrdina ${cfg.vejce ? "vejce" : ""}" id="dHero"></div><div class="lucerna" id="luc"></div></div>
     <div class="ukazatel"><i id="dBar"></i></div>
     <p class="velky" id="dTxt">Lehni si, ruce na bříško. Až budeš připravený, klepni na Start.</p>
     <div class="radek"><button class="btn big" id="dStart">▶ Start</button><button class="btn ghost" id="dDrz" hidden>Drž, když fouká (bez mikrofonu)</button></div>
@@ -36,7 +49,7 @@ function hraDech(root, cfg, done) {
   const krok = t => {
     const dt = (t - posl) / 1000; posl = t;
     const fouka = drzi || Mic.hlasitost() > prah;
-    hero.classList.toggle("fouka", fouka);
+    hero.classList.toggle("fouka", fouka); hrdinaNastav(root, fouka ? "fouka" : "cela");
     if (fouka) nas += dt; else nas = Math.max(0, nas - dt * 0.5);
     bar.style.width = Math.min(100, nas / cil * 100) + "%";
     root.querySelector("#mlha").style.opacity = String(1 - (hotovo + Math.min(1, nas / cil)) / opak);
@@ -101,8 +114,8 @@ function hraKarty(root, cfg, done) {
   let hp = max, ok = 0, znovu = 0, i = 0, n = 0;
   const mon = SOUND[cfg.id].monster || "zelik";
   root.innerHTML = `<div class="hra karty">
-    ${souboj ? `<div class="arena" id="kAr"><div class="deco">${arenaSVG(cfg.biome || "forest")}</div><div class="art hrdina" id="kHero"></div><div class="foe" id="kFoe"><b>${esc(MONS[mon].n)}</b><div class="srdce" id="kHp"></div><div class="art" id="kMon"></div></div></div>`
-      : `<div class="krystal-scena"><div class="krystal" id="kKr"><i id="kFill"></i><span>${esc(SOUND[cfg.id].label)}</span></div><div class="art hrdina maly" id="kHero"></div></div>`}
+    ${souboj ? `<div class="arena" id="kAr"><div class="deco">${arenaSVG(cfg.biome || "forest")}</div>${hrdinaPoza(cfg.p, "mluvi", "v-arene")}<div class="art hrdina" id="kHero"></div><div class="foe" id="kFoe"><b>${esc(MONS[mon].n)}</b><div class="srdce" id="kHp"></div><div class="art" id="kMon"></div></div></div>`
+      : `<div class="krystal-scena"><div class="krystal" id="kKr"><i id="kFill"></i><span>${esc(SOUND[cfg.id].label)}</span></div>${hrdinaPoza(cfg.p, "mluvi", "u-krystalu")}<div class="art hrdina maly" id="kHero"></div></div>`}
     <p class="tip">🦉 ${esc(cfg.tip || SOUND[cfg.id].tip)}</p>
     <div class="karta" id="kKarta"><span class="w" id="kW"></span><span class="tecky" id="kT"></span></div>
     <div class="radek"><button class="btn ghost" id="kPosl">🔊 Poslechni</button><button class="btn ghost" id="kNahr">🎙 Nahraj se</button></div>
@@ -121,7 +134,7 @@ function hraKarty(root, cfg, done) {
     const ar = root.querySelector("#kAr"), A = ar.getBoundingClientRect(), h = root.querySelector("#kHero").getBoundingClientRect(), f = root.querySelector("#kMon").getBoundingClientRect();
     const b = document.createElement("div"); b.className = "koule"; const x0 = h.right - A.left - 30, y0 = h.top - A.top + h.height * 0.4;
     b.style.left = x0 + "px"; b.style.top = y0 + "px"; ar.appendChild(b); SND.shoot();
-    root.querySelector("#kHero").classList.add("fouka"); setTimeout(() => root.querySelector("#kHero").classList.remove("fouka"), 400);
+    root.querySelector("#kHero").classList.add("fouka"); setTimeout(() => root.querySelector("#kHero").classList.remove("fouka"), 400); hrdinaRadost(root, "mluvi");
     b.animate([{ transform: "translate(0,0) scale(.6)" }, { transform: `translate(${f.left - A.left + f.width / 2 - x0}px,${f.top - A.top + f.height / 2 - y0}px) scale(1.2)` }], { duration: 380, easing: "ease-in" }).onfinish = () => {
       b.remove(); SND.hit(); const fo = root.querySelector("#kFoe"); fo.classList.remove("zasah"); void fo.offsetWidth; fo.classList.add("zasah"); srdce();
     };
@@ -160,7 +173,7 @@ function hraSlova(root, cfg, done) {
   const ukoly = nahodne(zdroj.filter(x => slovoPovoleno(cfg.p, x.t)), vety ? 3 : 5);
   let i = 0, pokus = 0, ok = 0, chyb = 0;
   root.innerHTML = `<div class="hra slova">
-    <div class="obrazek" id="sObr"></div>
+    <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="obrazek" id="sObr"></div></div>
     <p class="velky" id="sTxt"></p>
     <div class="radek"><button class="btn ghost" id="sPosl">🔊 Poslechni</button><button class="btn big mikro" id="sMic">🎤 Řekni to</button></div>
     <p class="mala" id="sSlysel"></p>
@@ -174,7 +187,7 @@ function hraSlova(root, cfg, done) {
     setTimeout(() => Hlas.rekni(vety ? "Řekni: " + u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : "Řekni: " + u.t), 0.85), 300);
   };
   const dalsi = uspech => {
-    if (uspech) { ok++; pripis(cfg.p, 1); SND.win(); jiskry(root.querySelector("#sObr"), 16); root.querySelector("#sObr").classList.add("ozilo"); Hlas.rekni(pochvala()); }
+    if (uspech) { ok++; pripis(cfg.p, 1); SND.win(); hrdinaRadost(root, "mluvi"); jiskry(root.querySelector("#sObr"), 16); root.querySelector("#sObr").classList.add("ozilo"); Hlas.rekni(pochvala()); }
     else chyb++;
     setTimeout(() => {
       root.querySelector("#sObr").classList.remove("ozilo"); i++;
@@ -210,7 +223,7 @@ function hraMusle(root, cfg, done) {
   const slova = nahodne(zdroj, 2);
   let i = 0, posledni = null, ok = 0;
   root.innerHTML = `<div class="hra musle">
-    <div class="musle-ico">🐚</div><p class="velky" id="mTxt"></p>
+    <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="musle-ico">🐚</div></div><p class="velky" id="mTxt"></p>
     <div class="radek"><button class="btn ghost" id="mVzor">🔊 Vzor</button><button class="btn big" id="mNahr">🎙 Nahraj se</button><button class="btn ghost" id="mPust" disabled>▶ Poslechni sebe</button></div>
     ${rodicTlacitka()}</div>`;
   const ukaz = () => { root.querySelector("#mTxt").textContent = `Řekni do mušle: ${slova[i]}`; root.querySelector("#mPust").disabled = true; posledni = null; Hlas.rekni("Řekni do mušle: " + slova[i], 0.85); };

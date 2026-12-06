@@ -263,6 +263,15 @@ label.chip input{width:auto}
 
 /* konec výpravy, sbírka */
 .konec .art{width:min(280px,60vw)}
+/* hlavní postava v minihrách */
+.hrdina-poza{height:clamp(130px,22vw,230px);width:auto;filter:drop-shadow(0 8px 8px #0004);pointer-events:none}
+.hrdina-poza.skok{animation:plSkok .6s ease-out}
+.slova-scena,.konec-scena{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,30px)}
+.konec-scena .art{width:min(220px,40vw)}
+.krystal-scena .hrdina-poza{height:clamp(140px,24vw,240px)}
+.arena .hrdina-poza.v-arene{position:absolute;left:3%;bottom:clamp(30px,6%,60px);z-index:3;height:clamp(120px,22vw,210px)}
+.arena .hrdina{margin-left:clamp(70px,14vw,170px)}
+.dech-scena .hrdina-poza.v-dechu{position:absolute;left:4%;bottom:6%;z-index:4;height:58%}
 .sbirka{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
 .tvor{background:linear-gradient(var(--parch),#f3e4c0);border:3px solid var(--leather);border-radius:16px;box-shadow:inset 0 0 0 3px var(--gold);padding:14px;display:grid;justify-items:center;text-align:center;gap:4px}
 .tvor .art{width:110px}
@@ -305,7 +314,7 @@ label.chip input{width:auto}
 .pl-most{position:absolute;width:75%;left:-62%;top:20%;transform:scaleX(-1)}
 .pl-drak{position:absolute;left:calc(50% - 25cqw);top:58%;width:min(11cqw,120px);z-index:20;pointer-events:none;animation:houpe 2s ease-in-out infinite}
 .pl-drak.skok{animation:plSkok .6s ease-out}
-.pl-hrdina{position:absolute;left:calc(50% - 30cqw);top:46%;width:min(10cqw,110px);z-index:21;pointer-events:none;filter:drop-shadow(0 8px 8px #0b3a5a55);animation:houpe 2.4s ease-in-out infinite}
+.pl-hrdina{position:absolute;left:calc(50% - 30cqw);transition:transform .2s;top:46%;width:min(10cqw,110px);z-index:21;pointer-events:none;filter:drop-shadow(0 8px 8px #0b3a5a55);animation:houpe 2.4s ease-in-out infinite}
 .pl-hrdina.skok{animation:plSkok .6s ease-out}
 .pl-drak.s-hrdinou{left:calc(50% - 21cqw);top:62%;width:min(8cqw,90px)}
 @keyframes plSkok{40%{transform:translateY(-28%) rotate(-6deg)}}
@@ -331,3 +340,4 @@ label.chip input{width:auto}
   .sova-okno{flex-direction:column;align-items:stretch}.sova-okno .art{width:90px;margin-bottom:-30px;z-index:1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.dech-scena:has(.v-dechu) .hrdina{margin-left:26%}

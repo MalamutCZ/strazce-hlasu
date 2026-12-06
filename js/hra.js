@@ -271,7 +271,11 @@ OBR.mapa = () => {
     });
     tecky.forEach((t, i) => t.classList.toggle("ted", i === n));
     $(".pl-cesta").style.backgroundPositionX = `${-n * 160}px`;
-    if (smer) document.querySelectorAll(".pl-drak,.pl-hrdina").forEach(d => { d.classList.remove("skok"); void d.offsetWidth; d.classList.add("skok"); });
+    if (smer) {
+      document.querySelectorAll(".pl-drak,.pl-hrdina").forEach(d => { d.classList.remove("skok"); void d.offsetWidth; d.classList.add("skok"); });
+      // hrdina se na chvíli rozběhne a na novém ostrově zamává
+      const h = $(".pl-hrdina"); if (h) { h.src = `img/postavy/${p.postava}-bezi.webp`; h.style.transform = smer < 0 ? "scaleX(-1)" : ""; clearTimeout(h._t); h._t = setTimeout(() => { h.src = `img/postavy/${p.postava}-cela.webp`; h.style.transform = ""; }, 650); }
+    }
     const z = zast[n];
     $("#plJmeno").textContent = z.name;
     $("#plHl").textContent = z.k ? (z.k.zive ? z.k.ss.map(s => s.label).join(" · ") : "Ostrov je zatím v mlze") : z.typ === "vesnice" ? "Domov sovy Ozvěnky" : (finale ? "Duhový most je postavený!" : "Cíl cesty");
@@ -408,7 +412,7 @@ OBR.vyprava = async arg => {
   const d = den(p);
   if (!(arg && arg.trenink)) { d.vypravy++; pripis(p, 10); }
   uloz(); hud(); zisk = p.smaragdy - sm0;
-  $("#xHra").innerHTML = `<div class="panel stred konec"><div class="art" id="xDrak"></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
+  $("#xHra").innerHTML = `<div class="panel stred konec"><div class="konec-scena">${p.postava ? `<img class="hrdina-poza skok" src="img/postavy/${p.postava}-radost.webp" alt="">` : ""}<div class="art" id="xDrak"></div></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
     ${d.vypravy >= 2 && !(arg && arg.trenink) ? `<p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
     <button class="btn big gold" id="xDomu">Domů do vesnice</button></div>`;
   drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
