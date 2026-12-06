@@ -56,6 +56,7 @@ function hraDech(root, cfg, done) {
     if (nas >= cil) {
       hotovo++; nas = 0; SND.win(); jiskry(hero); root.querySelector("#luc").classList.add("sviti");
       if (hotovo >= opak) { bezi = false; hero.classList.remove("fouka"); txt.textContent = cfg.vejce ? "Vejce praská!" : "Mlha je pryč! " + pochvala(); setTimeout(() => done({ ok: opak, celkem: opak }), 1400); return; }
+      if (cfg.vejce) drawEgg(hero, true);
       txt.textContent = `Výborně! Nádech do bříška… a ještě jednou foukej. (${hotovo + 1}/${opak})`;
     }
     if (bezi) raf = requestAnimationFrame(krok);

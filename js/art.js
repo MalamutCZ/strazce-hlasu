@@ -67,7 +67,8 @@ function eggSVG(cracked) {
   <ellipse cx="40" cy="34" rx="8" ry="14" fill="#fff" opacity=".6" transform="rotate(25 40 34)"/>
   ${cracked ? `<path d="M24 76 l12 -8 l9 11 l11 -13 l10 13 l11 -9 l12 8" stroke="#6a4a22" stroke-width="3.5" fill="none" stroke-linejoin="round"/>` : ""}</svg>`;
 }
-function drawEgg(el, cracked) { put(el, eggSVG(cracked)); }
+// dračí vejce v hnízdě – malovaný obrázek (eggSVG zůstává jako záloha)
+function drawEgg(el, cracked) { put(el, `<img class="vejce-obr" src="img/odmeny/${cracked ? "vejce-praskle" : "vejce"}.webp" alt="Dračí vejce">`); }
 
 /* ---------- obludy ---------- */
 function eyesSVG(x1, x2, y, r, O) {
@@ -119,15 +120,9 @@ function monSVG(id) {
 function drawMon(el, id, _px, silhouette) { put(el, monSVG(id), silhouette); }
 
 /* ---------- truhla a razítko ---------- */
-function drawChest(el) {
-  put(el, `<svg viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient></defs>
-  <circle cx="80" cy="60" r="60" fill="url(#glow)"/>
-  <g stroke="#4a2a10" stroke-width="4" stroke-linejoin="round">
-  <path d="M22 62 C22 28 138 28 138 62 Z" fill="#a8622e"/><rect x="22" y="62" width="116" height="62" rx="6" fill="#8c4f22"/>
-  <rect x="22" y="62" width="116" height="12" fill="#e9b949"/><rect x="70" y="56" width="20" height="28" rx="4" fill="#ffd23f"/>
-  <rect x="36" y="34" width="10" height="90" fill="#e9b949"/><rect x="114" y="34" width="10" height="90" fill="#e9b949"/></g>
-  <circle cx="80" cy="72" r="3.5" fill="#4a2a10"/></svg>`);
-}
+function drawChest(el, otevrena = true) { put(el, `<img class="truhla-obr" src="img/odmeny/${otevrena ? "truhla-otevrena" : "truhla"}.webp" alt="Truhla">`); }
+// ikona doplňku draka do obchodu: bryle | sala | koruna
+const ikonaDoplnku = w => ["bryle", "sala", "koruna"].includes(w) ? `<img class="ik-doplnek" src="img/odmeny/${w}.webp" alt="">` : "";
 function drawShield(el) {
   put(el, `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><g stroke="#5a3a12" stroke-width="5" stroke-linejoin="round">
   <path d="M14 18 L60 6 L106 18 C106 76 92 112 60 132 C28 112 14 76 14 18 Z" fill="#2f8f83"/>

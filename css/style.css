@@ -469,3 +469,15 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 /* Mlčoun */
 .vez-detail{display:flex;gap:14px;align-items:center;text-align:left}
 .vez-detail .mlcoun{width:clamp(80px,14vw,130px);height:auto;flex:none;filter:drop-shadow(0 4px 6px #0003);animation:sovaDech 3.6s ease-in-out infinite;transform-origin:50% 95%}
+
+/* odměny – malované obrázky */
+.vejce-obr{display:block;width:100%;height:auto}
+.vejce .vejce-obr,.hnizdo .art:not(.vylihl) .vejce-obr{animation:kymac 1.4s ease-in-out infinite;transform-origin:50% 85%}
+.fouka.vejce .vejce-obr{animation-duration:.3s}
+.hnizdo{background:none;padding-bottom:10px}
+.razitko-obr{width:44px;height:44px;vertical-align:middle;filter:drop-shadow(0 2px 2px #0003)}
+.razitko-obr.prazdne{filter:grayscale(1) opacity(.35)}
+.truhla-mala{width:52px;height:auto;vertical-align:middle;margin:0 4px}
+.truhla-mala.otevrena{animation:sovaHop .9s ease-in-out 3}
+.truhla-velka{display:block;width:min(200px,40vw);margin:0 auto 6px;animation:vylihl .8s cubic-bezier(.3,1.6,.5,1)}
+.truhla-obr,.ik-doplnek{width:100%;height:auto}

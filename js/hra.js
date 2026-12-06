@@ -185,7 +185,7 @@ OBR.vesnice = () => {
       <button class="btn big" id="vMapa">🗺 Mapa říše</button>
       <button class="btn big ghost" id="vSbirka">📖 Kniha tvorů</button>
     </div>
-    <div class="dnes">Dnes: ${[0, 1].map(i => `<span class="razitko ${d.vypravy > i ? "" : "prazdne"}">${i ? "O" : "R"}</span>`).join("")} ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
+    <div class="dnes">Dnes: ${[0, 1].map(i => `<img class="razitko-obr ${d.vypravy > i ? "" : "prazdne"}" src="img/odmeny/razitko-${i ? "mesic" : "slunce"}.webp" alt="${i ? "odpolední" : "ranní"} výprava" title="${i ? "Odpolední" : "Ranní"} výprava">`).join("")}<img class="truhla-mala ${d.vypravy >= 2 ? "otevrena" : ""}" src="img/odmeny/${d.vypravy >= 2 ? "truhla-otevrena" : "truhla"}.webp" alt="truhla"> ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
   </section>`;
   drawOwl($("#vSova"), spi ? "spi" : "mluvi"); drawDragon($("#vDrak"), p.skin);
   const txt = spi ? dosad(nahoda(SCENES.sleep), p) : dosad(nahoda(SCENES.hello), p);
@@ -425,7 +425,7 @@ OBR.vyprava = async arg => {
   if (!(arg && arg.trenink)) { d.vypravy++; pripis(p, 10); }
   uloz(); hud(); zisk = p.smaragdy - sm0;
   $("#xHra").innerHTML = `<div class="panel stred konec"><div class="konec-scena">${p.postava ? `<img class="hrdina-poza skok" src="img/postavy/${p.postava}-radost.webp" alt="">` : ""}<div class="art" id="xDrak"></div></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
-    ${d.vypravy >= 2 && !(arg && arg.trenink) ? `<p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
+    ${d.vypravy >= 2 && !(arg && arg.trenink) ? `<img class="truhla-velka" src="img/odmeny/truhla-otevrena.webp" alt=""><p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
     <button class="btn big gold" id="xDomu">Domů do vesnice</button></div>`;
   drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
   $("#xDomu").onclick = () => obrazovka("vesnice");
