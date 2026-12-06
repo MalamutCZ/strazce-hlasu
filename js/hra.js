@@ -79,7 +79,7 @@ OBR.novy = () => {
   const vlastni = SOUNDS.filter(s => maObsah(s.id));
   V().innerHTML = `<section class="panel uzky"><h1>Nový hrdina</h1>
     <label>Jak se hrdina jmenuje? (stačí přezdívka)<input id="nJm" maxlength="16" autocomplete="off"></label>
-    <h2>Pro dospělého</h2><p class="mala">Zapněte jen hlásky, které má dítě podle logopeda doma cvičit. Ostatní zůstanou spát. Dají se kdykoli změnit v nastavení (⚙).</p>
+    <h2>Pro dospělého</h2><p class="mala">Zapněte jen hlásky, které má dítě podle logopeda doma cvičit. Ostatní zůstanou spát. Dají se kdykoli změnit v nastavení (ozubené kolo nahoře).</p>
     <div class="volby">${vlastni.map(s => `<label class="chip"><input type="checkbox" data-uci="${s.id}" ${s.id === "VOK" ? "checked" : ""}> ${esc(s.name)}</label>`).join("")}</div>
     <p class="mala">Zakázané hlásky (logoped je zatím zakázal – nepoužijí se ani ve slovech):</p>
     <div class="volby">${SOUNDS.filter(s => s.id !== "VOK").map(s => `<label class="chip"><input type="checkbox" data-zak="${s.id}"> ${esc(s.label)}</label>`).join("")}</div>
@@ -103,7 +103,7 @@ OBR.postava = (arg = {}) => {
   V().innerHTML = `<section><div class="lista">${arg.zmena ? '<button class="btn ghost" id="poZpet"><i class="ik ik-domov"></i> Vesnice</button>' : ""}<h1>${arg.zmena ? "Změna postavy" : "Kdo jsi, hrdino?"}</h1></div>
     <div class="plavba vyber-postavy" id="poVyber" tabindex="0" aria-label="Postavy – listuj šipkami nebo tahem">
       ${POSTAVY.map((x, i) => `<button class="pl-ostrov po-postava" data-i="${i}"><img class="pl-img" src="img/postavy/${x.id}-cela.webp" alt="${esc(x.n)}" draggable="false"></button>`).join("")}
-      <button class="pl-sip vlevo" id="poVlevo" aria-label="Předchozí postava">‹</button><button class="pl-sip vpravo" id="poVpravo" aria-label="Další postava">›</button>
+      <button class="pl-sip vlevo" id="poVlevo" aria-label="Předchozí postava"><i class="ik ik-vlevo"></i></button><button class="pl-sip vpravo" id="poVpravo" aria-label="Další postava"><i class="ik ik-vpravo"></i></button>
     </div>
     <div class="pl-popis"><span class="jmeno" id="poJmeno"></span></div>
     <div class="pl-tecky">${POSTAVY.map((x, i) => `<i data-i="${i}" class="misto"></i>`).join("")}</div>
@@ -182,7 +182,7 @@ OBR.vesnice = () => {
     <div class="bublina" id="vBub"></div></div>
     <div class="vesnice-menu">
       <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
-      <button class="btn big" id="vMapa">🗺 Mapa říše</button>
+      <button class="btn big" id="vMapa"><i class="ik ik-mapa"></i> Mapa říše</button>
       <button class="btn big ghost" id="vSbirka">📖 Kniha tvorů</button>
     </div>
     <div class="dnes">Dnes: ${[0, 1].map(i => `<img class="razitko-obr ${d.vypravy > i ? "" : "prazdne"}" src="img/odmeny/razitko-${i ? "mesic" : "slunce"}.webp" alt="${i ? "odpolední" : "ranní"} výprava" title="${i ? "Odpolední" : "Ranní"} výprava">`).join("")}<img class="truhla-mala ${d.vypravy >= 2 ? "otevrena" : ""}" src="img/odmeny/${d.vypravy >= 2 ? "truhla-otevrena" : "truhla"}.webp" alt="truhla"> ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
@@ -244,7 +244,7 @@ OBR.mapa = () => {
   const tady = zast.findIndex(z => z.k && z.k.zive && !z.k.mistr);
   let cur = nove.length ? zast.findIndex(z => z.id === nove[0]) : (p.mapaIdx != null ? p.mapaIdx : (tady > 0 ? tady : 0));
   cur = Math.max(0, Math.min(zast.length - 1, cur));
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mCela" aria-label="Celá mapa">🗺️<span class="kratke"> Celá mapa</span></button></div>
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mCela" aria-label="Celá mapa"><i class="ik ik-mapa"></i><span class="kratke"> Celá mapa</span></button></div>
     <div class="plavba" id="plavba" tabindex="0" aria-label="Ostrovy – listuj šipkami nebo tahem">
       <div class="pl-cesta"></div>
       ${zast.map((z, i) => {
@@ -259,7 +259,7 @@ OBR.mapa = () => {
         </button>`;
       }).join("")}
       ${p.postava ? `<img class="pl-hrdina" src="img/postavy/${p.postava}-cela.webp" alt="">` : ""}<div class="pl-drak${p.postava ? " s-hrdinou" : ""}"></div>
-      <button class="pl-sip vlevo" id="plVlevo" aria-label="Předchozí ostrov">‹</button><button class="pl-sip vpravo" id="plVpravo" aria-label="Další ostrov">›</button>
+      <button class="pl-sip vlevo" id="plVlevo" aria-label="Předchozí ostrov"><i class="ik ik-vlevo"></i></button><button class="pl-sip vpravo" id="plVpravo" aria-label="Další ostrov"><i class="ik ik-vpravo"></i></button>
     </div>
     <div class="pl-popis"><span class="jmeno" id="plJmeno"></span><span class="hl" id="plHl"></span></div>
     <div class="pl-tecky">${zast.map((z, i) => `<i data-i="${i}" class="${z.k ? (z.k.mistr ? "mistr" : z.k.zive ? "uci" : z.k.zapec ? "zapec" : "spi") : "misto"}"></i>`).join("")}</div>
@@ -312,7 +312,7 @@ OBR.mapa = () => {
 /* mapa – celé souostroví najednou */
 OBR.mapaCela = () => {
   const p = profil();
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mList">Listovat ›</button></div>
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mList">Listovat <i class="ik ik-vpravo"></i></button></div>
     <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
   const vse = REGIONS.map(r => stavKraje(p, r)), finale = vse.every(k => k.mistr || k.zapec);
   // cesta: vesnice → 1…11 hadem, otočky po okrajích mapy (souřadnice v % → viewBox 160×110)
@@ -444,7 +444,7 @@ OBR.sbirka = () => {
   const tvor = k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`;
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Kniha tvorů</h1><span class="sb-pocet">Chyceno ${vsichni.filter(k => p.chyceno[k]).length} z ${vsichni.length}</span></div>
     <div class="kniha"><div class="strana l" id="sbL"></div><div class="strana p" id="sbP"></div>
-    ${dvoustran > 1 ? '<button class="pl-sip vlevo" id="sbVlevo" aria-label="Předchozí stránky">‹</button><button class="pl-sip vpravo" id="sbVpravo" aria-label="Další stránky">›</button>' : ""}</div></section>`;
+    ${dvoustran > 1 ? '<button class="pl-sip vlevo" id="sbVlevo" aria-label="Předchozí stránky"><i class="ik ik-vlevo"></i></button><button class="pl-sip vpravo" id="sbVpravo" aria-label="Další stránky"><i class="ik ik-vpravo"></i></button>' : ""}</div></section>`;
   const kresli = () => {
     const z = ds * NA * 2;
     $("#sbL").innerHTML = vsichni.slice(z, z + NA).map(tvor).join("");

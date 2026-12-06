@@ -516,3 +516,10 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .krystal span.dlouhy{white-space:nowrap;font-size:clamp(14px,1.7vw,19px);padding:0;word-spacing:-3px}
 .vitr-obr{left:52%;top:36%}
 .lucerna{width:clamp(70px,10vw,120px)}
+
+/* ikony z dávky ovládacích prvků */
+.ik-mapa{background-image:url(../img/ui/ik-mapa.webp)}.ik-klic{background-image:url(../img/ui/ik-klic.webp)}
+.ik-nastaveni{background-image:url(../img/ui/ik-nastaveni.webp)}
+.ik-vlevo{background-image:url(../img/ui/ik-vlevo.webp)}.ik-vpravo{background-image:url(../img/ui/ik-vpravo.webp)}
+.pl-sip .ik{width:62%;height:62%;vertical-align:middle}
+.ib .ik{width:70%;height:70%;vertical-align:middle}
