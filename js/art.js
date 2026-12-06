@@ -19,18 +19,16 @@ function put(el, svg, sil) {
   el.classList.toggle("sil", !!sil);
 }
 
+// Dračí obchod: barvy draka a doplňky, platí se smaragdy (1 smaragd za každý povedený pokus, 10 za výpravu)
 const SKINS = {
-  zeleny: { n: "Zelený", price: 0, g: "#4fb86a", l: "#f3e6a8", w: "#2f8f83", r: "#f2c14e" },
-  modry: { n: "Modrý", price: 150, g: "#4c8de8", l: "#dff1ff", w: "#2c5aa8", r: "#f2c14e" },
-  cerveny: { n: "Červený", price: 400, g: "#d9443a", l: "#ffd98a", w: "#8e2b2b", r: "#f2c14e" },
-  ohnivy: { n: "Ohnivý", price: 600, g: "#e0533a", l: "#ffd98a", w: "#8e2b47", r: "#ffd23f" },
-  nocni: { n: "Noční", price: 900, g: "#4b4fa6", l: "#9be7ff", w: "#22265e", r: "#5ef2c0" }
+  zeleny: { n: "Zelený drak", price: 0, g: "#4fb86a", l: "#f3e6a8", w: "#2f8f83", r: "#f2c14e" },
+  modry: { n: "Modrý drak", price: 150, g: "#4c8de8", l: "#dff1ff", w: "#2c5aa8", r: "#f2c14e" },
+  cerveny: { n: "Červený drak", price: 400, g: "#d9443a", l: "#ffd98a", w: "#8e2b2b", r: "#f2c14e" }
 };
 const ACCS = {
   bryle: { n: "Sluneční brýle", price: 200 },
-  sala: { n: "Šála", price: 250 },
-  koruna: { n: "Koruna", price: 500 },
-  helma: { n: "Rytířská helma", price: 750 }
+  sala: { n: "Pruhovaná šála", price: 250 },
+  koruna: { n: "Zlatá koruna", price: 500 }
 };
 const MPAL = {
   ice: { a: "#5cc6f2", b: "#e4f7ff", c: "#2a77b0", m: "#173a5c" },

@@ -58,7 +58,7 @@ drawOwl($("#sovaArt"));
 /* ---------- obrazovky ---------- */
 const OBR = {};
 function obrazovka(id, arg) {
-  ukliď(); window.scrollTo(0, 0);
+  ukliď(); window.scrollTo(0, 0); V().onclick = null;
   document.body.dataset.obr = id;
   if (id !== "vyprava") document.body.classList.remove("ma-kraj");
   OBR[id](arg); hud();
@@ -163,7 +163,7 @@ OBR.prolog = async () => {
       // otázka na jméno draka
       $("#prHra").innerHTML = `<div class="panel uzky stred"><p class="velky">${esc(dosad(r, p))}</p><input id="prDrak" maxlength="14" placeholder="Jméno draka" autocomplete="off"><button class="btn big" id="prDrakOk">Hotovo</button></div>`;
       Hlas.rekni(dosad(r, p));
-      await new Promise(ok => { $("#prDrakOk").onclick = ok; $("#prDrak").onkeydown = e => e.key === "Enter" && ok(); });
+      await new Promise(ok => { $("#prDrakOk").onclick = ok; $("#prDrak").onkeydown = e => { if (e.key === "Enter") ok(); }; /* vrácené false by blokovalo psaní */ });
       p.drak = $("#prDrak").value.trim().slice(0, 14) || "Jiskra"; uloz(); hud(); $("#prHra").innerHTML = "";
       continue;
     }
@@ -184,6 +184,7 @@ OBR.vesnice = () => {
       <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy >= 2 ? "▶ Další výprava" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
       <button class="btn big" id="vMapa"><i class="ik ik-mapa"></i> Mapa říše</button>
       <button class="btn big ghost" id="vSbirka"><i class="ik ik-kniha"></i> Kniha tvorů</button>
+      <button class="btn big ghost" id="vObchod"><i class="ik ik-smaragd"></i> Dračí obchod</button>
     </div>
     <div class="dnes">Dnes: ${[0, 1].map(i => `<img class="razitko-obr ${d.vypravy > i ? "" : "prazdne"}" src="img/odmeny/razitko-${i ? "mesic" : "slunce"}.webp" alt="${i ? "odpolední" : "ranní"} výprava" title="${i ? "Odpolední" : "Ranní"} výprava">`).join("")}<img class="truhla-mala ${d.vypravy >= 2 ? "otevrena" : ""}" src="img/odmeny/${d.vypravy >= 2 ? "truhla-otevrena" : "truhla"}.webp" alt="truhla"> ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
   </section>`;
@@ -193,6 +194,7 @@ OBR.vesnice = () => {
   $("#vVyprava").onclick = () => obrazovka("vyprava");
   $("#vMapa").onclick = () => obrazovka("mapa");
   $("#vSbirka").onclick = () => obrazovka("sbirka");
+  $("#vObchod").onclick = () => obrazovka("obchod");
 };
 function vesniceSVG() {
   return `<svg class="vesnice-bg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -449,6 +451,35 @@ OBR.vyprava = async arg => {
   }
 };
 
+/* Dračí obchod: za smaragdy barvy draka a doplňky */
+OBR.obchod = () => {
+  const p = profil(); p.koupeno = p.koupeno || ["zeleny"]; p.nosi = p.nosi || [];
+  if (!p.koupeno.includes("zeleny")) p.koupeno.push("zeleny");
+  const polozka = (id, z, druh) => {
+    const ma = p.koupeno.includes(id), aktivni = druh === "barva" ? p.skin === id : p.nosi.includes(id);
+    const nahled = druh === "barva" ? `img/draci/${id}-1.webp` : `img/odmeny/${id}.webp`;
+    const tl = !ma ? `<button class="btn mini gold" data-koupit="${id}" ${p.smaragdy < z.price ? "disabled" : ""}>Koupit</button>`
+      : druh === "barva" ? (aktivni ? `<button class="btn mini" disabled>Vybráno ✔</button>` : `<button class="btn mini" data-barva="${id}">Vybrat</button>`)
+      : `<button class="btn mini ${aktivni ? "" : "ghost"}" data-nosit="${id}">${aktivni ? "Sundat" : "Nasadit"}</button>`;
+    return `<div class="zbozi ${ma ? "ma" : ""}"><div class="nahled"><img src="${nahled}" alt=""></div><b>${esc(z.n)}</b>
+      <span class="cena">${ma ? "máš" : `<i class="ik ik-smaragd"></i> ${z.price}`}</span>${tl}</div>`;
+  };
+  V().innerHTML = `<section class="obchod"><div class="lista"><button class="btn ghost" id="obZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Dračí obchod</h1><span class="chip"><i class="ik ik-smaragd"></i> ${p.smaragdy} smaragdů</span></div>
+    <div class="art obchod-drak" id="obDrak"></div>
+    <div class="panel"><h2>Barva draka</h2><div class="regal">${Object.entries(SKINS).map(([id, z]) => polozka(id, z, "barva")).join("")}</div></div>
+    <div class="panel"><h2>Doplňky</h2><p class="mala">Drak může nosit víc doplňků najednou.</p><div class="regal">${Object.entries(ACCS).map(([id, z]) => polozka(id, z, "dopl")).join("")}</div></div>
+  </section>`;
+  drawDragon($("#obDrak"), p.skin);
+  $("#obZpet").onclick = () => obrazovka("vesnice");
+  V().onclick = e => {
+    const k = e.target.closest("[data-koupit]"), b = e.target.closest("[data-barva]"), n = e.target.closest("[data-nosit]");
+    if (k) { const id = k.dataset.koupit, z = SKINS[id] || ACCS[id]; if (p.smaragdy < z.price) return;
+      p.smaragdy -= z.price; p.koupeno.push(id); if (SKINS[id]) p.skin = id; else p.nosi.push(id); SND.level(); uloz(); hud(); OBR.obchod(); jiskry($("#obDrak"), 20); }
+    if (b) { p.skin = b.dataset.barva; SND.click(); uloz(); hud(); OBR.obchod(); }
+    if (n) { const id = n.dataset.nosit; p.nosi = p.nosi.includes(id) ? p.nosi.filter(x => x !== id) : p.nosi.concat(id); SND.click(); uloz(); hud(); OBR.obchod(); }
+  };
+};
+
 /* sbírka tvorů */
 OBR.sbirka = () => {
   const p = profil();
@@ -479,7 +510,7 @@ OBR.rodice = () => {
     const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6);
     V().innerHTML = `<section class="panel uzky stred"><h1>Jen pro dospělé</h1><p class="velky">Kolik je ${a} + ${b}?</p><input id="gIn" inputmode="numeric" autocomplete="off"><div class="radek"><button class="btn" id="gOk">Vstoupit</button><button class="btn ghost" id="gZpet">Zpět</button></div></section>`;
     const ok = () => { if (+$("#gIn").value === a + b) { brana = true; OBR.rodice(); } else { $("#gIn").value = ""; $("#gIn").placeholder = "Zkuste znovu"; } };
-    $("#gOk").onclick = ok; $("#gIn").onkeydown = e => e.key === "Enter" && ok(); $("#gZpet").onclick = () => obrazovka(p ? "vesnice" : "profily");
+    $("#gOk").onclick = ok; $("#gIn").onkeydown = e => { if (e.key === "Enter") ok(); }; /* vrácené false by blokovalo psaní */ $("#gZpet").onclick = () => obrazovka(p ? "vesnice" : "profily");
     return;
   }
   if (!p) return obrazovka("profily");

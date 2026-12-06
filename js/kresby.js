@@ -71,13 +71,33 @@ function dragonSVG(skin, wear, opt) {
   <path d="M194 105 C214 96 236 100 252 104 C236 110 214 114 194 108 Z" fill="#fff6b0" opacity=".9"/></g>
   </svg>`;
 }
-// malovaný drak: barva podle skinu, velikost podle stádia aktivního profilu
+// malovaný drak: barva podle skinu, velikost podle stádia aktivního profilu, doplňky podle toho, co nosí
 const DRAK_BARVA = { zeleny: "zeleny", modry: "modry", cerveny: "cerveny", ohnivy: "cerveny", zlaty: "cerveny", nocni: "modry" };
+// kde má drak na obrázku hlavu: [x, y, šířka] v procentech obrázku pro korunu (temeno), brýle (oči) a šálu (krk)
+const DRAK_HLAVA = {
+  "zeleny-1": { koruna: [78, 9, 30], bryle: [83, 24, 35], sala: [74, 45, 30] }, "zeleny-2": { koruna: [80, 8, 14], bryle: [84, 18, 12], sala: [75, 40, 14] },
+  "zeleny-3": { koruna: [88, 7, 13], bryle: [90, 17, 11], sala: [82, 40, 13] }, "zeleny-4": { koruna: [84, 38, 10], bryle: [85, 48, 9], sala: [76, 52, 10] },
+  "zeleny-5": { koruna: [88, 44, 10], bryle: [89, 55, 9], sala: [80, 55, 10] }, "zeleny-6": { koruna: [89, 42, 9], bryle: [90, 53, 8], sala: [80, 55, 10] },
+  "modry-1": { koruna: [78, 9, 30], bryle: [83, 24, 35], sala: [74, 45, 30] }, "modry-2": { koruna: [72, 10, 30], bryle: [75, 27, 33], sala: [68, 47, 30] },
+  "modry-3": { koruna: [75, 10, 16], bryle: [80, 20, 14], sala: [68, 40, 15] }, "modry-4": { koruna: [78, 45, 10], bryle: [80, 55, 9], sala: [70, 52, 10] },
+  "modry-5": { koruna: [82, 50, 9], bryle: [83, 60, 8], sala: [74, 58, 9] }, "modry-6": { koruna: [83, 50, 9], bryle: [84, 60, 8], sala: [75, 58, 9] },
+  "cerveny-1": { koruna: [78, 12, 32], bryle: [86, 30, 35], sala: [75, 55, 28] }, "cerveny-2": { koruna: [85, 8, 14], bryle: [88, 17, 12], sala: [78, 38, 14] },
+  "cerveny-3": { koruna: [86, 25, 10], bryle: [87, 38, 9], sala: [78, 45, 10] }, "cerveny-4": { koruna: [81, 37, 11], bryle: [83, 47, 9], sala: [73, 52, 10] },
+  "cerveny-5": { koruna: [86, 44, 10], bryle: [87, 55, 9], sala: [78, 55, 10] }, "cerveny-6": { koruna: [71, 30, 10], bryle: [72, 40, 9], sala: [65, 47, 10] }
+};
 function drawDragon(el, skin, wear, st) {
   if (!el) return;
-  if (st == null) { const p = typeof profil === "function" ? profil() : null; st = p ? Math.max(1, stadiumDraka(p)) : 1; }
-  const b = DRAK_BARVA[skin] || "zeleny";
-  el.innerHTML = `<div class="drak-obr st${st}"><img src="img/draci/${b}-${st}.webp" alt="drak"><i class="drak-ohen"></i></div>`;
+  const p = typeof profil === "function" ? profil() : null;
+  if (st == null) st = p ? Math.max(1, stadiumDraka(p)) : 1;
+  if (wear == null) wear = p ? p.nosi || [] : [];
+  if (typeof wear === "string") wear = [wear];
+  const b = DRAK_BARVA[skin] || "zeleny", H = DRAK_HLAVA[`${b}-${st}`] || {};
+  // pořadí vrstev: šála, brýle, koruna
+  const dopl = ["sala", "bryle", "koruna"].filter(w => wear.includes(w) && H[w]).map(w => {
+    const [x, y, s] = H[w];
+    return `<img class="drak-dopl d-${w}" src="img/odmeny/${w}.webp" alt="" style="left:${x}%;top:${y}%;width:${s}%">`;
+  }).join("");
+  el.innerHTML = `<div class="drak-obr st${st}"><img src="img/draci/${b}-${st}.webp" alt="drak">${dopl}<i class="drak-ohen"></i></div>`;
 }
 
 /* ---------- sova Ozvěnka ---------- */
