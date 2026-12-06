@@ -53,6 +53,7 @@ const OBR = {};
 function obrazovka(id, arg) {
   ukliď(); window.scrollTo(0, 0);
   document.body.dataset.obr = id;
+  if (id !== "vyprava") document.body.classList.remove("ma-kraj");
   OBR[id](arg); hud();
 }
 
@@ -403,6 +404,10 @@ OBR.vyprava = async arg => {
       : `Letíme do kraje ${kraj(k.id).name}. ${k.game === "souboj" ? "Hlídá ho obluda – poraž ji správnými slabikami!" : k.game === "krystal" ? "Nabij krystal hlásky " + SOUND[k.id].label + "." : "Vrátíme obyvatelům slova."}`;
     await sova(uvod);
     if (document.body.dataset.obr !== "vyprava") return;
+    // pozadí kraje, do kterého se letí (jen když už má ilustraci)
+    const kr = k.id ? kraj(k.id).id : null, b = document.body;
+    if (kr && KRAJ_POZADI.includes(kr)) { b.style.setProperty("--kraj", `url(../img/kraje/${kr}.webp)`); b.classList.add("ma-kraj"); } // cesta v url() se počítá od css/style.css
+    else { b.style.removeProperty("--kraj"); b.classList.remove("ma-kraj"); }
     const v = await new Promise(ok => { uklid = HRY[k.game]($("#xHra"), Object.assign({ p }, k), ok); });
     ukliď();
     if (k.id && k.game !== "musle") zpravy.push(...zapisVysledek(p, k.id, k.lvl, v.ok, v.celkem));

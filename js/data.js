@@ -15,6 +15,9 @@ const REGIONS = [
   { id: "hrom", name: "Hromová hora", kind: "thunder", top: "#a7a0c8", side: "#4a4370", x: 62, y: 22 },
   { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 86, y: 18 }
 ];
+// Kraje, které už mají ilustrované pozadí výpravy (img/kraje/<id>.webp); ostatní používají kreslenou arénu
+const KRAJ_POZADI = ["bazina", "vitr", "mekky", "pisky", "pristav"];
+
 // Hlavní postavy, ze kterých si hráč vybírá (obrázky img/postavy/<id>-portret.webp a <id>-cela.webp)
 const POSTAVY = [
   { id: "d1", n: "Průzkumnice" }, { id: "k1", n: "Malý rytíř" }, { id: "z1", n: "Liška stopařka" },

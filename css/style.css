@@ -438,3 +438,9 @@ body[data-obr="rodice"]{background:url(../img/pozadi/rodice.webp) center top/cov
   .kniha .tvor .art{width:90px}.kniha .tvor b{font-size:15px}.kniha .tvor small{font-size:12px}
   .kniha .pl-sip{position:static;transform:none;margin:0 8px}
 }
+
+/* pozadí kraje během výpravy */
+body.ma-kraj[data-obr="vyprava"]{background:linear-gradient(#ffffff40,#ffffff20 40%,#ffffff55),var(--kraj) center/cover fixed no-repeat #e9f7e4}
+body.ma-kraj .arena{background:var(--kraj) center 75%/cover no-repeat}
+body.ma-kraj .arena .deco{display:none}
+body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
