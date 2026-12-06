@@ -13,7 +13,16 @@ const MONS = {
 };
 /* Malovaní tvorové ostrovů: obrázky v img/tvorove/<kraj>/<id>.webp. V souboji na ostrově se střídají. */
 const TVOROVE_KRAJE = {
-  ozveny: { aja: "Ája", ozik: "Ozík", ulik: "Ulík", ejka: "Ejka", iki: "Iki", zelik: "Zelík", kvitko: "Kvítko", pylik: "Pylík", rosicka: "Rosička", skalik: "Skalík" }
+  ozveny: { aja: "Ája", ozik: "Ozík", ulik: "Ulík", ejka: "Ejka", iki: "Iki", zelik: "Zelík", kvitko: "Kvítko", pylik: "Pylík", rosicka: "Rosička", skalik: "Skalík" },
+  bazina: { bublak: "Bublák", zabobr: "Žabobr", pepik: "Pepík", mumla: "Mumla", bambulka: "Bambulka", pupak: "Pupák", blatik: "Blatík", bzucik: "Bzučík", mokrik: "Mokřík", punta: "Puňťa" },
+  kovarna: { tiktak: "Tiktak", dupak: "Dupák", nytek: "Nýtek", kladivak: "Kladivák", tavik: "Tavík", dratek: "Drátek", kovadlinka: "Kovadlinka", uhlik: "Uhlík", kotlik: "Kotlík", jiskricka: "Jiskřička" },
+  lava: { lavoun: "Lávoun", lucernik: "Lucerník", lepik: "Lepík", jojo: "Jojo", lulu: "Lulu", jelinek: "Jelínek", listek: "Lístek", popelinek: "Popelínek", lavicka: "Lávička", jantar: "Jantar" },
+  vitr: { vichrik: "Vichřík", vetrnik: "Větrník", vanek: "Vánek", vlnenka: "Vlněnka", pirko: "Pírko", vrtulka: "Vrtulka", zvonecek: "Zvoneček", mracek: "Mráček", pampeliska: "Pampeliška", vazka: "Vážka" },
+  jeskyne: { mrazik: "Mrazík", kapka: "Kapka", krapnik: "Krápník", krystalek: "Krystalek", kuk: "Kuk", gogo: "Gogo", kaminek: "Kamínek", kukla: "Kukla", gumik: "Gumík", korinek: "Kořínek" },
+  mekky: { houbar: "Houbař", tapka: "Ťapka", nunik: "Ňuňík", dobik: "Ďobík", mesicek: "Měsíček", penicka: "Pěnička", venek: "Věnek", betka: "Bětka", zaludik: "Žaludík", mechulka: "Mechulka" },
+  pisky: { sycak: "Syčák", sysloun: "Sysloun", cvrcek: "Cvrček", zrnko: "Zrnko", kaktusik: "Kaktusík", palmik: "Palmík", slunicko: "Sluníčko", pisecnik: "Písečník", cecilka: "Cecilka", zuzu: "Zuzu" },
+  hrom: { rachotik: "Rachotík", tygrik: "Tygřík", rarasek: "Rarášek", bubinek: "Bubínek", mracik: "Mračík", kamzik: "Kamzík", orlik: "Orlík", brumla: "Brumla", praporek: "Praporek", rorys: "Rorýs" },
+  ohen: { zhavak: "Žhavák", rerisek: "Řeřišek", kresilek: "Křesílek", jerabinka: "Jeřabinka", pericko: "Peříčko", kerik: "Keřík", drimal: "Dřímal", oresak: "Ořešák", kourik: "Kouřík", serik: "Šeřík" }
 };
 for (const [kr, tv] of Object.entries(TVOROVE_KRAJE)) for (const [id, n] of Object.entries(tv)) MONS[id] = { n, img: `img/tvorove/${kr}/${id}.webp`, kraj: kr };
 Object.assign(MEXTRA, { zelik: "leaves", lavoun: "drip", zhavak: "flame", bublak: "bubbles", zabobr: "bubbles", vichrik: "ice", mrazik: "ice", houbar: "cap", stinek: "hood" });

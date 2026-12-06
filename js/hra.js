@@ -439,7 +439,7 @@ OBR.vyprava = async arg => {
 OBR.sbirka = () => {
   const p = profil();
   // tvorové na dvoustranách knihy: 6 na stránku, 12 na dvoustranu
-  const vsichni = Object.keys(MONS), NA = 6, dvoustran = Math.max(1, Math.ceil(vsichni.length / (NA * 2)));
+  const vsichni = Object.keys(MONS).some(k => MONS[k].img) ? Object.keys(MONS).filter(k => MONS[k].img) : Object.keys(MONS), NA = 6, dvoustran = Math.max(1, Math.ceil(vsichni.length / (NA * 2)));
   let ds = 0;
   const tvor = k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`;
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Kniha tvorů</h1><span class="sb-pocet">Chyceno ${vsichni.filter(k => p.chyceno[k]).length} z ${vsichni.length}</span></div>
