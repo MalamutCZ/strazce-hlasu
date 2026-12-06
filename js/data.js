@@ -16,7 +16,7 @@ const REGIONS = [
   { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 86, y: 18 }
 ];
 // Místa na mapě mimo kraje (poloha v % mapy 16:11, viz dokument „Mapa říše Ozvěna – zadání pro design“)
-const MAPA_MISTA = { vesnice: { x: 11, y: 80, name: "Ozvěnov" }, vez: { x: 50, y: 9, name: "Mlčounova věž" } };
+const MAPA_MISTA = { vesnice: { x: 11, y: 80, name: "Ozvěnov" }, vez: { x: 72, y: 8, name: "Mlčounova věž" } };
 
 // Rozpoznání hlásky ve slově (kvůli zapečetěným hláskám). H nesmí chytit CH.
 const SOUND_RX = {

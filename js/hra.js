@@ -169,7 +169,7 @@ OBR.mapa = () => {
   const d = `M${P(VS.x, VS.y)} L${P(R("ozveny").x, 80)} L${P(R("kovarna").x, 80)} L${P(95, 80)} L${P(95, 50)} L${P(R("mekky").x, 50)} L${P(4, 50)} L${P(4, 22)} L${P(R("hrom").x, 22)} L${P(R("ohen").x, R("ohen").y)}`;
   const cesta = `<svg class="cesta" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
     <path d="${d}" class="melcina"/><path d="${d}" class="kaminky"/>
-    <path d="M${P(R("ohen").x, R("ohen").y)} Q${P(70, 2)} ${P(Z.x, Z.y)}" class="${finale ? "duha" : "duha skryta"}"/></svg>`;
+    ${finale ? "" : `<path d="M${P(R("ohen").x, R("ohen").y)} Q${P(82, 4)} ${P(Z.x, Z.y)}" class="duha skryta"/>`}</svg>`;
   // figurka draka u prvního kraje, který se právě učí
   const tady = REGIONS.find((r, i) => vse[i].zive && !vse[i].mistr) || null;
   const misto = (cls, x, y, img, jmeno, extra = "", data = "") => `<button class="ostrov ${cls}" ${data} style="left:${x}%;top:${y}%;${extra}"><img src="img/mapa/${img}.webp" alt="" draggable="false">${jmeno}</button>`;
@@ -183,6 +183,7 @@ OBR.mapa = () => {
         `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${!k.zive ? `<img class="mlha-o" src="img/mapa/mlha.webp" alt="">` : ""}${k.mistr ? '<span class="ost-krystal">💎</span>' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
         `--sed:${sed.toFixed(2)}`, `data-r="${r.id}"`);
     }).join("") +
+    (finale ? `<img class="most" src="img/mapa/most.webp" alt="duhový most" style="left:${(R("ohen").x + Z.x) / 2}%;top:${(R("ohen").y + Z.y) / 2}%">` : "") +
     (tady ? `<div class="figurka" style="left:${tady.x}%;top:${tady.y}%"></div>` : "");
   if (tady) drawDragon($("#more .figurka"), p.skin);
   $("#mZpet").onclick = () => obrazovka("vesnice");
