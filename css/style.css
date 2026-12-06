@@ -401,3 +401,21 @@ label.chip input{width:auto}
 /* horní lišta: dřevěný trám s lístky a zlatou linkou */
 .hud{border-width:12px 40px 14px;border-image:url(../img/ui/lista.webp) 20 90 25 fill / 12px 40px 14px stretch;padding:0 4px}
 .hvezdy i,.hvezdy i.plna,.hvezdy i.ted{background-color:transparent}
+
+/* ===== Ilustrovaná pozadí obrazovek (img/pozadi) ===== */
+.uvod{background:linear-gradient(#0b1e3a33,#0b1e3a10 40%,#0b1e3a66),url(../img/pozadi/uvod.webp) center/cover no-repeat;align-content:start;padding-top:clamp(40px,9vh,110px)}
+.uvod-obsah{background:radial-gradient(ellipse at 50% 45%,#0b1e3a55,#0b1e3a00 70%);padding:10px 30px 20px;border-radius:30px}
+.uvod p{text-shadow:0 2px 6px #000a}
+.vesnice-scena.ilustrace{aspect-ratio:2752/1536;background:url(../img/pozadi/vesnice.webp) center/cover no-repeat}
+.vesnice-scena.ilustrace .sova-strom{left:10.5%;top:1%;width:13%;z-index:2}
+.vesnice-scena.ilustrace .drak-vesnice{left:50%;bottom:6%;width:19%;z-index:2}
+.vesnice-scena.ilustrace .drak-vesnice.st1{width:15%}.vesnice-scena.ilustrace .drak-vesnice.st3{width:22%}.vesnice-scena.ilustrace .drak-vesnice.st4{width:25%}
+.hrdina-vesnice{position:absolute;left:37%;bottom:5%;height:52%;z-index:2;filter:drop-shadow(0 8px 8px #0005);animation:houpe 3s ease-in-out infinite}
+.vesnice-scena.ilustrace .bublina{left:25%;top:4%;z-index:3}
+.plavba.vyber-postavy{background:url(../img/pozadi/vyber.webp) center 60%/cover no-repeat}
+.plavba.vyber-postavy::before{display:none}
+.vyber-postavy .pl-ostrov{top:56%}
+body[data-obr="rodice"]{background:url(../img/pozadi/rodice.webp) center top/cover fixed no-repeat #e9e2d6}
+/* záře hlavního tlačítka bez obdélníku: pulzuje stín obrázku */
+.btn.svit{animation:svit2 1.6s ease-in-out infinite}
+@keyframes svit2{50%{filter:drop-shadow(0 0 16px #ffe08a) drop-shadow(0 4px 3px #3a2a1a66) brightness(1.06)}}

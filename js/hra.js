@@ -170,7 +170,7 @@ OBR.vesnice = () => {
   const p = profil(), d = den(p), spi = p.limit && d.vypravy >= 2;
   const st = stadiumDraka(p);
   V().innerHTML = `<section class="vesnice">
-    <div class="vesnice-scena">${vesniceSVG()}<div class="art sova-strom" id="vSova"></div><div class="art drak-vesnice st${st} ${spi ? "spi" : ""}" id="vDrak"></div>
+    <div class="vesnice-scena ilustrace"><div class="art sova-strom" id="vSova"></div>${p.postava ? `<img class="hrdina-vesnice" src="img/postavy/${p.postava}-cela.webp" alt="">` : ""}<div class="art drak-vesnice st${st} ${spi ? "spi" : ""}" id="vDrak"></div>
     <div class="bublina" id="vBub"></div></div>
     <div class="vesnice-menu">
       <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
