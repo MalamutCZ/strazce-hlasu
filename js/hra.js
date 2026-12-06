@@ -152,17 +152,108 @@ function vesniceSVG() {
   </svg>`;
 }
 
-/* mapa souostroví */
+/* mapa – společné */
+// stav kraje: zapečeno (všechny hlásky zakázané), živý (aspoň jedna se učí / mistr), spí
+function stavKraje(p, r) {
+  const ss = SOUNDS.filter(s => s.region === r.id), st = ss.map(s => stav(p, s.id));
+  return { ss, zive: st.some(t => t === "uci" || t === "mistr"), zapec: st.length && st.every(t => t === "zapec"), castZapec: st.some(t => t === "zapec"), mistr: st.length && st.every(t => t === "mistr" || t === "zapec") && st.includes("mistr") };
+}
+function detailKraje(p, r) {
+  const ss = SOUNDS.filter(s => s.region === r.id), spi = p.limit && den(p).vypravy >= 2;
+  return `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
+    const st = stav(p, s.id), lv = uroven(p, s.id);
+    const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: "Zapečetěno logopedem 🔒" }[st];
+    return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
+      ${st === "uci" ? `<div class="hvezdy">${[1, 2, 3, 4, 5].map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
+      <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
+  }).join("")}</div>`;
+}
+// nově odkrytá místa (poprvé živá) – vrátí jejich id a zapíše je jako odkrytá
+function noveOdkryte(p, vse) {
+  p.odkryto = p.odkryto || ["vesnice"];
+  const nove = REGIONS.filter((r, i) => vse[i].zive && !p.odkryto.includes(r.id)).map(r => r.id);
+  return nove;
+}
+
+/* mapa – listování z ostrova na ostrov (hlavní pohled) */
 OBR.mapa = () => {
   const p = profil();
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1></div>
-    <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
-  // stav kraje: zapečeno (všechny hlásky zakázané), živý (aspoň jedna se učí / mistr), spí
-  const stavKraje = r => {
-    const ss = SOUNDS.filter(s => s.region === r.id), st = ss.map(s => stav(p, s.id));
-    return { ss, zive: st.some(t => t === "uci" || t === "mistr"), zapec: st.length && st.every(t => t === "zapec"), castZapec: st.some(t => t === "zapec"), mistr: st.length && st.every(t => t === "mistr" || t === "zapec") && st.includes("mistr") };
+  const vse = REGIONS.map(r => stavKraje(p, r)), finale = vse.every(k => k.mistr || k.zapec);
+  const nove = noveOdkryte(p, vse);
+  // zastávky: vesnice, 11 krajů, věž
+  const zast = [{ typ: "vesnice", id: "vesnice", name: MAPA_MISTA.vesnice.name, img: "vesnice" },
+    ...REGIONS.map((r, i) => ({ typ: "kraj", id: r.id, name: r.name, img: r.id, r, k: vse[i] })),
+    { typ: "vez", id: "vez", name: MAPA_MISTA.vez.name, img: "vez" }];
+  const tady = zast.findIndex(z => z.k && z.k.zive && !z.k.mistr);
+  let cur = nove.length ? zast.findIndex(z => z.id === nove[0]) : (p.mapaIdx != null ? p.mapaIdx : (tady > 0 ? tady : 0));
+  cur = Math.max(0, Math.min(zast.length - 1, cur));
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mCela" aria-label="Celá mapa">🗺️<span class="kratke"> Celá mapa</span></button></div>
+    <div class="plavba" id="plavba" tabindex="0" aria-label="Ostrovy – listuj šipkami nebo tahem">
+      <div class="pl-cesta"></div>
+      ${zast.map((z, i) => {
+        const k = z.k, skryty = z.typ === "kraj" && !k.zive, sed = z.typ === "kraj" ? (k.zive ? 0.6 * (1 - postupKraje(p, z.id)) : 1) : (z.typ === "vez" && !finale ? 0.5 : 0);
+        return `<button class="pl-ostrov${skryty ? " skryty" : ""}${k && k.zive ? " zivy" : ""}" data-i="${i}" style="--sed:${sed.toFixed(2)}">
+          <img class="pl-img" src="img/mapa/${z.img}.webp" alt="" draggable="false">
+          ${k && (k.zapec || k.castZapec) ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}
+          ${k && k.mistr ? '<img class="ost-krystal" src="img/mapa/krystal.webp" alt="mistr">' : ""}
+          ${z.typ === "vez" && !finale ? '<img class="bourka" src="img/mapa/bourka.webp" alt="">' : ""}
+          ${z.typ === "vez" && finale ? '<img class="pl-most" src="img/mapa/most.webp" alt="">' : ""}
+          ${skryty || nove.includes(z.id) ? `<span class="pl-mraky${nove.includes(z.id) ? " odchazi" : ""}"><img src="img/mapa/mlha.webp" alt=""><img src="img/mapa/mlha.webp" alt=""></span>` : ""}
+        </button>`;
+      }).join("")}
+      <div class="pl-drak"></div>
+      <button class="pl-sip vlevo" id="plVlevo" aria-label="Předchozí ostrov">‹</button><button class="pl-sip vpravo" id="plVpravo" aria-label="Další ostrov">›</button>
+    </div>
+    <div class="pl-popis"><span class="jmeno" id="plJmeno"></span><span class="hl" id="plHl"></span></div>
+    <div class="pl-tecky">${zast.map((z, i) => `<i data-i="${i}" class="${z.k ? (z.k.mistr ? "mistr" : z.k.zive ? "uci" : z.k.zapec ? "zapec" : "spi") : "misto"}"></i>`).join("")}</div>
+    <div class="panel" id="mDetail"></div></section>`;
+  drawDragon($(".pl-drak"), p.skin);
+  if (nove.length) { p.odkryto.push(...nove); uloz(); setTimeout(() => SND.level && SND.level(), 500); }
+  const ost = [...document.querySelectorAll(".pl-ostrov")], tecky = [...document.querySelectorAll(".pl-tecky i")];
+  const ukaz = (n, zvuk) => {
+    n = Math.max(0, Math.min(zast.length - 1, n));
+    const smer = Math.sign(n - cur); cur = n; p.mapaIdx = n; uloz();
+    ost.forEach((el, i) => {
+      const o = i - n, a = Math.abs(o);
+      const x = o === 0 ? 0 : Math.sign(o) * (a === 1 ? 34 : 52), s = a === 0 ? 1 : a === 1 ? 0.55 : 0.36, y = a === 0 ? 0 : -10 - a * 3;
+      el.style.transform = `translate(calc(-50% + ${x}cqw), calc(-50% + ${y}%)) scale(${s})`;
+      el.style.opacity = a > 2 ? 0 : a === 2 ? 0.6 : 1;
+      el.style.zIndex = 10 - a; el.classList.toggle("stred", a === 0); el.tabIndex = a > 2 ? -1 : 0;
+    });
+    tecky.forEach((t, i) => t.classList.toggle("ted", i === n));
+    $(".pl-cesta").style.backgroundPositionX = `${-n * 160}px`;
+    if (smer) { const d = $(".pl-drak"); d.classList.remove("skok"); void d.offsetWidth; d.classList.add("skok"); }
+    const z = zast[n];
+    $("#plJmeno").textContent = z.name;
+    $("#plHl").textContent = z.k ? (z.k.zive ? z.k.ss.map(s => s.label).join(" · ") : "Ostrov je zatím v mlze") : z.typ === "vesnice" ? "Domov sovy Ozvěnky" : (finale ? "Duhový most je postavený!" : "Cíl cesty");
+    $("#mDetail").innerHTML = z.typ === "kraj" ? (z.k.zive ? detailKraje(p, z.r) : `<h2>${esc(z.name)}</h2><p>Ostrov je zatím schovaný v mlze. Probudí se, až ho dospělý odemkne v části pro rodiče.</p>`)
+      : z.typ === "vesnice" ? `<h2>${esc(z.name)}</h2><p>Tady všechno začíná. Sova Ozvěnka tu čeká na hrdinu.</p><button class="btn" id="plDomu">Jít do vesnice</button>`
+      : `<h2>${esc(z.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun čeká na hrdinu." : "Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p>`;
+    if (zvuk) SND.click();
   };
-  const vse = REGIONS.map(stavKraje), finale = vse.every(k => k.mistr || k.zapec);
+  ukaz(cur);
+  $("#plVlevo").onclick = () => ukaz(cur - 1, 1);
+  $("#plVpravo").onclick = () => ukaz(cur + 1, 1);
+  let tazeno = false;
+  $("#plavba").addEventListener("click", e => { if (tazeno) { tazeno = false; return; } const b = e.target.closest(".pl-ostrov"); if (b && +b.dataset.i !== cur) ukaz(+b.dataset.i, 1); });
+  $(".pl-tecky").onclick = e => { const t = e.target.closest("[data-i]"); if (t) ukaz(+t.dataset.i, 1); };
+  // tah prstem / myší
+  let x0 = null;
+  $("#plavba").addEventListener("pointerdown", e => { x0 = e.clientX; tazeno = false; });
+  $("#plavba").addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { tazeno = true; ukaz(cur + (dx < 0 ? 1 : -1), 1); } });
+  $("#plavba").addEventListener("keydown", e => { if (e.key === "ArrowLeft") ukaz(cur - 1, 1); if (e.key === "ArrowRight") ukaz(cur + 1, 1); });
+  $("#plavba").focus({ preventScroll: true });
+  $("#mZpet").onclick = () => obrazovka("vesnice");
+  $("#mCela").onclick = () => { SND.click(); obrazovka("mapaCela"); };
+  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink }); if (e.target.id === "plDomu") obrazovka("vesnice"); };
+};
+
+/* mapa – celé souostroví najednou */
+OBR.mapaCela = () => {
+  const p = profil();
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mList">Listovat ›</button></div>
+    <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
+  const vse = REGIONS.map(r => stavKraje(p, r)), finale = vse.every(k => k.mistr || k.zapec);
   // cesta: vesnice → 1…11 hadem, otočky po okrajích mapy (souřadnice v % → viewBox 160×110)
   const P = (x, y) => `${(x * 1.6).toFixed(1)} ${(y * 1.1).toFixed(1)}`, R = id => REGIONS.find(r => r.id === id);
   const VS = MAPA_MISTA.vesnice, Z = MAPA_MISTA.vez;
@@ -183,8 +274,7 @@ OBR.mapa = () => {
   // mraky: síť bodů přes celou mapu, každý mrak patří nejbližšímu místu; odkryté místo mraky rozfouká
   const odkryto = id => id === "vesnice" || vse[REGIONS.findIndex(r => r.id === id)].zive;
   const mista = [{ id: "vesnice", x: VS.x, y: VS.y }, ...REGIONS.map(r => ({ id: r.id, x: r.x, y: r.y }))];
-  p.odkryto = p.odkryto || ["vesnice"];
-  const nove = mista.filter(m => odkryto(m.id) && !p.odkryto.includes(m.id)).map(m => m.id);
+  const nove = noveOdkryte(p, vse);
   let mraky = "", i = 0;
   for (let y = 5; y <= 100; y += 15) for (let x = 4 + (y % 2) * 6; x <= 100; x += 13) {
     i++;
@@ -211,20 +301,12 @@ OBR.mapa = () => {
     (tady ? `<div class="figurka" style="left:${tady.x}%;top:${tady.y}%"></div>` : "");
   if (tady) drawDragon($("#more .figurka"), p.skin);
   $("#mZpet").onclick = () => obrazovka("vesnice");
+  $("#mList").onclick = () => { SND.click(); obrazovka("mapa"); };
   $("#more").onclick = e => {
     const m = e.target.closest("[data-misto]");
     if (m) { SND.click(); if (m.dataset.misto === "vesnice") return obrazovka("vesnice"); $("#mDetail").hidden = false; $("#mDetail").innerHTML = `<h2>${esc(MAPA_MISTA.vez.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun čeká na hrdinu." : "Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p>`; return; }
     const b = e.target.closest("[data-r]"); if (!b) return; SND.click();
-    const r = REGIONS.find(x => x.id === b.dataset.r), ss = SOUNDS.filter(s => s.region === r.id), d = den(p);
-    const spi = p.limit && d.vypravy >= 2;
-    $("#mDetail").hidden = false;
-    $("#mDetail").innerHTML = `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
-      const st = stav(p, s.id), lv = uroven(p, s.id);
-      const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: "Zapečetěno logopedem 🔒" }[st];
-      return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
-        ${st === "uci" ? `<div class="hvezdy">${[1, 2, 3, 4, 5].map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
-        <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
-    }).join("")}</div>`;
+    $("#mDetail").hidden = false; $("#mDetail").innerHTML = detailKraje(p, REGIONS.find(x => x.id === b.dataset.r));
     $("#mDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
   $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink }); };
