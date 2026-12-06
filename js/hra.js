@@ -157,13 +157,38 @@ OBR.mapa = () => {
   const p = profil();
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1></div>
     <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
-  $("#more").innerHTML = REGIONS.map(r => {
-    const pr = postupKraje(p, r.id), ss = SOUNDS.filter(s => s.region === r.id);
-    const zive = ss.some(s => stav(p, s.id) === "uci" || stav(p, s.id) === "mistr");
-    return `<button class="ostrov ${zive ? "zivy" : "spici"}" data-r="${r.id}" style="left:${r.x}%;top:${r.y}%;--sed:${(zive ? 0.6 * (1 - pr) : 1).toFixed(2)}">${islandSVG(r)}<span class="jmeno">${esc(r.name)}</span><span class="hl">${ss.map(s => esc(s.label)).join(" · ")}</span></button>`;
-  }).join("");
+  // stav kraje: zapečeno (všechny hlásky zakázané), živý (aspoň jedna se učí / mistr), spí
+  const stavKraje = r => {
+    const ss = SOUNDS.filter(s => s.region === r.id), st = ss.map(s => stav(p, s.id));
+    return { ss, zive: st.some(t => t === "uci" || t === "mistr"), zapec: st.length && st.every(t => t === "zapec"), castZapec: st.some(t => t === "zapec"), mistr: st.length && st.every(t => t === "mistr" || t === "zapec") && st.includes("mistr") };
+  };
+  const vse = REGIONS.map(stavKraje), finale = vse.every(k => k.mistr || k.zapec);
+  // cesta: vesnice → 1…11 hadem, otočky po okrajích mapy (souřadnice v % → viewBox 160×110)
+  const P = (x, y) => `${(x * 1.6).toFixed(1)} ${(y * 1.1).toFixed(1)}`, R = id => REGIONS.find(r => r.id === id);
+  const VS = MAPA_MISTA.vesnice, Z = MAPA_MISTA.vez;
+  const d = `M${P(VS.x, VS.y)} L${P(R("ozveny").x, 80)} L${P(R("kovarna").x, 80)} L${P(95, 80)} L${P(95, 50)} L${P(R("mekky").x, 50)} L${P(4, 50)} L${P(4, 22)} L${P(R("hrom").x, 22)} L${P(R("ohen").x, R("ohen").y)}`;
+  const cesta = `<svg class="cesta" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" class="melcina"/><path d="${d}" class="kaminky"/>
+    <path d="M${P(R("ohen").x, R("ohen").y)} Q${P(70, 2)} ${P(Z.x, Z.y)}" class="${finale ? "duha" : "duha skryta"}"/></svg>`;
+  // figurka draka u prvního kraje, který se právě učí
+  const tady = REGIONS.find((r, i) => vse[i].zive && !vse[i].mistr) || null;
+  const misto = (cls, x, y, img, jmeno, extra = "", data = "") => `<button class="ostrov ${cls}" ${data} style="left:${x}%;top:${y}%;${extra}"><img src="img/mapa/${img}.webp" alt="" draggable="false">${jmeno}</button>`;
+  $("#more").innerHTML = cesta +
+    misto("misto vesnice zivy", VS.x, VS.y, "vesnice", `<span class="jmeno">${esc(VS.name)}</span>`, "", 'data-misto="vesnice"') +
+    misto("misto vez" + (finale ? " zivy" : " spici"), Z.x, Z.y, "vez", "", `--sed:${finale ? 0 : 0.5}`, 'data-misto="vez" title="' + esc(Z.name) + '"') +
+    REGIONS.map((r, i) => {
+      const k = vse[i], pr = postupKraje(p, r.id);
+      const sed = k.zive ? 0.6 * (1 - pr) : 1;
+      return misto(`${k.zive ? "zivy" : "spici"}${k.zapec ? " zapec" : ""}${k.mistr ? " ost-mistr" : ""}`, r.x, r.y, r.id,
+        `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${!k.zive ? `<img class="mlha-o" src="img/mapa/mlha.webp" alt="">` : ""}${k.mistr ? '<span class="ost-krystal">💎</span>' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
+        `--sed:${sed.toFixed(2)}`, `data-r="${r.id}"`);
+    }).join("") +
+    (tady ? `<div class="figurka" style="left:${tady.x}%;top:${tady.y}%"></div>` : "");
+  if (tady) drawDragon($("#more .figurka"), p.skin);
   $("#mZpet").onclick = () => obrazovka("vesnice");
   $("#more").onclick = e => {
+    const m = e.target.closest("[data-misto]");
+    if (m) { SND.click(); if (m.dataset.misto === "vesnice") return obrazovka("vesnice"); $("#mDetail").hidden = false; $("#mDetail").innerHTML = `<h2>${esc(MAPA_MISTA.vez.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun čeká na hrdinu." : "Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p>`; return; }
     const b = e.target.closest("[data-r]"); if (!b) return; SND.click();
     const r = REGIONS.find(x => x.id === b.dataset.r), ss = SOUNDS.filter(s => s.region === r.id), d = den(p);
     const spi = p.limit && d.vypravy >= 2;

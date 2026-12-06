@@ -3,18 +3,20 @@
 // Obrázky slov jsou zatím systémové emoji, později je nahradí vlastní ilustrace.
 
 const REGIONS = [
-  { id: "ozveny", name: "Údolí ozvěn", kind: "valley", top: "#9fdc7c", side: "#6a9e4f", x: 18, y: 26 },
-  { id: "bazina", name: "Bublinková bažina", kind: "swamp", top: "#6fae7a", side: "#4b3a1f", x: 40, y: 16 },
-  { id: "kovarna", name: "Kovářská osada", kind: "forge", top: "#c9b48a", side: "#6b5236", x: 62, y: 24 },
-  { id: "lava", name: "Lávové hory", kind: "lava", top: "#ff8a3d", side: "#5b1a10", x: 84, y: 18 },
-  { id: "vitr", name: "Větrné údolí", kind: "wind", top: "#b6e3a1", side: "#5f8f4a", x: 14, y: 58 },
-  { id: "jeskyne", name: "Ozvěnové jeskyně", kind: "cave", top: "#9aa3b5", side: "#4a5068", x: 36, y: 50 },
-  { id: "mekky", name: "Měkký les", kind: "forest", top: "#4f9e5a", side: "#3d2a14", x: 58, y: 56 },
-  { id: "pisky", name: "Syčící písky", kind: "desert", top: "#f1d28a", side: "#b08a4a", x: 80, y: 52 },
-  { id: "pristav", name: "Šumící přístav", kind: "harbor", top: "#8fd0e8", side: "#3f6f8a", x: 26, y: 84 },
-  { id: "hrom", name: "Hromová hora", kind: "thunder", top: "#a7a0c8", side: "#4a4370", x: 52, y: 86 },
-  { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 76, y: 84 }
+  { id: "ozveny", name: "Údolí ozvěn", kind: "valley", top: "#9fdc7c", side: "#6a9e4f", x: 34, y: 80 },
+  { id: "bazina", name: "Bublinková bažina", kind: "swamp", top: "#6fae7a", side: "#4b3a1f", x: 58, y: 80 },
+  { id: "kovarna", name: "Kovářská osada", kind: "forge", top: "#c9b48a", side: "#6b5236", x: 84, y: 80 },
+  { id: "lava", name: "Lávové hory", kind: "lava", top: "#ff8a3d", side: "#5b1a10", x: 86, y: 50 },
+  { id: "vitr", name: "Větrné údolí", kind: "wind", top: "#b6e3a1", side: "#5f8f4a", x: 62, y: 50 },
+  { id: "jeskyne", name: "Ozvěnové jeskyně", kind: "cave", top: "#9aa3b5", side: "#4a5068", x: 38, y: 50 },
+  { id: "mekky", name: "Měkký les", kind: "forest", top: "#4f9e5a", side: "#3d2a14", x: 14, y: 50 },
+  { id: "pisky", name: "Syčící písky", kind: "desert", top: "#f1d28a", side: "#b08a4a", x: 14, y: 22 },
+  { id: "pristav", name: "Šumící přístav", kind: "harbor", top: "#8fd0e8", side: "#3f6f8a", x: 38, y: 22 },
+  { id: "hrom", name: "Hromová hora", kind: "thunder", top: "#a7a0c8", side: "#4a4370", x: 62, y: 22 },
+  { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 86, y: 18 }
 ];
+// Místa na mapě mimo kraje (poloha v % mapy 16:11, viz dokument „Mapa říše Ozvěna – zadání pro design“)
+const MAPA_MISTA = { vesnice: { x: 11, y: 80, name: "Ozvěnov" }, vez: { x: 50, y: 9, name: "Mlčounova věž" } };
 
 // Rozpoznání hlásky ve slově (kvůli zapečetěným hláskám). H nesmí chytit CH.
 const SOUND_RX = {
