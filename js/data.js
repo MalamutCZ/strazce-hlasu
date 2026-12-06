@@ -15,6 +15,12 @@ const REGIONS = [
   { id: "hrom", name: "Hromová hora", kind: "thunder", top: "#a7a0c8", side: "#4a4370", x: 62, y: 22 },
   { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 86, y: 18 }
 ];
+// Hlavní postavy, ze kterých si hráč vybírá (obrázky img/postavy/<id>-portret.webp a <id>-cela.webp)
+const POSTAVY = [
+  { id: "d1", n: "Průzkumnice" }, { id: "k1", n: "Malý rytíř" }, { id: "z1", n: "Liška stopařka" },
+  { id: "d2", n: "Strážkyně" }, { id: "k2", n: "Mořeplavec" }, { id: "z2", n: "Medvídek strážce" },
+  { id: "d3", n: "Lesní kouzelnice" }, { id: "k3", n: "Vynálezce" }, { id: "z3", n: "Vydra námořnice" }
+];
 // Místa na mapě mimo kraje (poloha v % mapy 16:11, viz dokument „Mapa říše Ozvěna – zadání pro design“)
 const MAPA_MISTA = { vesnice: { x: 11, y: 80, name: "Ozvěnov" }, vez: { x: 72, y: 8, name: "Mlčounova věž" } };
 

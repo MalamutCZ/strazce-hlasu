@@ -18,7 +18,9 @@ function hud() {
   $("#hudDrak").textContent = p.drak ? "a " + p.drak : "";
   $("#hudSm").textContent = p.smaragdy;
   $("#hudSerie").textContent = serie(p);
-  const a = $("#hudArt"); if (stadiumDraka(p) === 0) drawEgg(a); else drawDragon(a, p.skin);
+  const a = $("#hudArt");
+  if (p.postava) a.innerHTML = `<img src="img/postavy/${p.postava}-portret.webp" alt="">`;
+  else if (stadiumDraka(p) === 0) drawEgg(a); else drawDragon(a, p.skin);
   $("#bSova").classList.toggle("off", !DB.hlasSovy);
   $("#bZvuk").textContent = DB.zvuk ? "🔊" : "🔇";
 }
@@ -26,7 +28,8 @@ $("#bSova").onclick = () => { DB.hlasSovy = !DB.hlasSovy; uloz(); hud(); };
 $("#bZvuk").onclick = () => { DB.zvuk = !DB.zvuk; SND.mute = !DB.zvuk; uloz(); hud(); };
 $("#bRodic").onclick = () => obrazovka("rodice");
 $("#bProfil").onclick = () => obrazovka("profily");
-$("#hudArtBtn").onclick = () => obrazovka("vesnice");
+// klik na portrét: z vesnice jde na výběr postavy, odjinud domů do vesnice
+$("#hudArtBtn").onclick = () => obrazovka(document.body.dataset.obr === "vesnice" ? "postava" : "vesnice", { zmena: true });
 
 /* ---------- sova: dialogové okno ---------- */
 function sova(text, tlacitka) {
@@ -56,7 +59,7 @@ function obrazovka(id, arg) {
 /* profily */
 OBR.profily = () => {
   V().innerHTML = `<section class="panel uzky stred"><div class="art sova-velka" id="pSova"></div><h1>Kdo dnes hraje?</h1>
-    <div class="seznam" id="pSez">${DB.profily.map(p => `<button class="btn big ghost" data-id="${p.id}">${esc(p.jmeno)}${p.drak ? " a " + esc(p.drak) : ""}</button>`).join("")}</div>
+    <div class="seznam" id="pSez">${DB.profily.map(p => `<button class="btn big ghost profil-btn" data-id="${p.id}">${p.postava ? `<img src="img/postavy/${p.postava}-portret.webp" alt="">` : ""}${esc(p.jmeno)}${p.drak ? " a " + esc(p.drak) : ""}</button>`).join("")}</div>
     <button class="btn green" id="pNovy">＋ Nový hrdina</button></section>`;
   drawOwl($("#pSova"));
   $("#pSez").onclick = e => { const b = e.target.closest("[data-id]"); if (!b) return; DB.aktivni = b.dataset.id; uloz(); start(); };
@@ -83,6 +86,52 @@ OBR.novy = () => {
     DB.profily.push(p); DB.aktivni = p.id; uloz(); start();
   };
   if ($("#nZpet")) $("#nZpet").onclick = () => obrazovka("profily");
+};
+
+/* výběr hlavní postavy – listování jako na mapě */
+OBR.postava = (arg = {}) => {
+  const p = profil();
+  let cur = Math.max(0, POSTAVY.findIndex(x => x.id === p.postava));
+  V().innerHTML = `<section><div class="lista">${arg.zmena ? '<button class="btn ghost" id="poZpet">← Vesnice</button>' : ""}<h1>${arg.zmena ? "Změna postavy" : "Kdo jsi, hrdino?"}</h1></div>
+    <div class="plavba vyber-postavy" id="poVyber" tabindex="0" aria-label="Postavy – listuj šipkami nebo tahem">
+      ${POSTAVY.map((x, i) => `<button class="pl-ostrov po-postava" data-i="${i}"><img class="pl-img" src="img/postavy/${x.id}-cela.webp" alt="${esc(x.n)}" draggable="false"></button>`).join("")}
+      <button class="pl-sip vlevo" id="poVlevo" aria-label="Předchozí postava">‹</button><button class="pl-sip vpravo" id="poVpravo" aria-label="Další postava">›</button>
+    </div>
+    <div class="pl-popis"><span class="jmeno" id="poJmeno"></span></div>
+    <div class="pl-tecky">${POSTAVY.map((x, i) => `<i data-i="${i}" class="misto"></i>`).join("")}</div>
+    <div class="radek stred"><button class="btn big gold" id="poOk">Tohle jsem já!</button></div></section>`;
+  const el = [...document.querySelectorAll(".po-postava")], tecky = [...document.querySelectorAll(".pl-tecky i")];
+  const ukaz = (n, zvuk) => {
+    cur = (n + POSTAVY.length) % POSTAVY.length;
+    el.forEach((e, i) => {
+      // kruhové pořadí, ať se dá listovat dokola
+      let o = i - cur; if (o > 4) o -= 9; if (o < -4) o += 9;
+      const a = Math.abs(o), x = o === 0 ? 0 : Math.sign(o) * (a === 1 ? 30 : 47), s = a === 0 ? 1 : a === 1 ? 0.62 : 0.42;
+      e.style.transform = `translate(calc(-50% + ${x}cqw), -50%) scale(${s})`;
+      e.style.opacity = a > 2 ? 0 : a === 2 ? 0.55 : 1; e.style.zIndex = 10 - a; e.classList.toggle("stred", a === 0);
+      e.style.filter = a ? "saturate(.75)" : "";
+    });
+    tecky.forEach((t, i) => t.classList.toggle("ted", i === cur));
+    $("#poJmeno").textContent = POSTAVY[cur].n;
+    if (zvuk) SND.click();
+  };
+  ukaz(cur);
+  $("#poVlevo").onclick = () => ukaz(cur - 1, 1);
+  $("#poVpravo").onclick = () => ukaz(cur + 1, 1);
+  let x0 = null, tazeno = false;
+  const v = $("#poVyber");
+  v.addEventListener("pointerdown", e => { x0 = e.clientX; tazeno = false; });
+  v.addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { tazeno = true; ukaz(cur + (dx < 0 ? 1 : -1), 1); } });
+  v.addEventListener("click", e => { if (tazeno) { tazeno = false; return; } const b = e.target.closest(".po-postava"); if (b && +b.dataset.i !== cur) ukaz(+b.dataset.i, 1); });
+  v.addEventListener("keydown", e => { if (e.key === "ArrowLeft") ukaz(cur - 1, 1); if (e.key === "ArrowRight") ukaz(cur + 1, 1); });
+  $(".pl-tecky").onclick = e => { const t = e.target.closest("[data-i]"); if (t) ukaz(+t.dataset.i, 1); };
+  v.focus({ preventScroll: true });
+  if ($("#poZpet")) $("#poZpet").onclick = () => obrazovka("vesnice");
+  $("#poOk").onclick = () => {
+    p.postava = POSTAVY[cur].id; uloz(); SND.level && SND.level();
+    const e = el[cur]; e.classList.add("vybrana");
+    setTimeout(() => (arg.zmena ? obrazovka("vesnice") : start()), 700);
+  };
 };
 
 /* prolog */
@@ -201,7 +250,7 @@ OBR.mapa = () => {
           ${skryty || nove.includes(z.id) ? `<span class="pl-mraky${nove.includes(z.id) ? " odchazi" : ""}"><img src="img/mapa/mlha.webp" alt=""><img src="img/mapa/mlha.webp" alt=""></span>` : ""}
         </button>`;
       }).join("")}
-      <div class="pl-drak"></div>
+      ${p.postava ? `<img class="pl-hrdina" src="img/postavy/${p.postava}-cela.webp" alt="">` : ""}<div class="pl-drak${p.postava ? " s-hrdinou" : ""}"></div>
       <button class="pl-sip vlevo" id="plVlevo" aria-label="Předchozí ostrov">‹</button><button class="pl-sip vpravo" id="plVpravo" aria-label="Další ostrov">›</button>
     </div>
     <div class="pl-popis"><span class="jmeno" id="plJmeno"></span><span class="hl" id="plHl"></span></div>
@@ -222,7 +271,7 @@ OBR.mapa = () => {
     });
     tecky.forEach((t, i) => t.classList.toggle("ted", i === n));
     $(".pl-cesta").style.backgroundPositionX = `${-n * 160}px`;
-    if (smer) { const d = $(".pl-drak"); d.classList.remove("skok"); void d.offsetWidth; d.classList.add("skok"); }
+    if (smer) document.querySelectorAll(".pl-drak,.pl-hrdina").forEach(d => { d.classList.remove("skok"); void d.offsetWidth; d.classList.add("skok"); });
     const z = zast[n];
     $("#plJmeno").textContent = z.name;
     $("#plHl").textContent = z.k ? (z.k.zive ? z.k.ss.map(s => s.label).join(" · ") : "Ostrov je zatím v mlze") : z.typ === "vesnice" ? "Domov sovy Ozvěnky" : (finale ? "Duhový most je postavený!" : "Cíl cesty");
@@ -298,7 +347,7 @@ OBR.mapaCela = () => {
         `--sed:${sed.toFixed(2)}`, `data-r="${r.id}"`);
     }).join("") +
     (finale ? `<img class="most" src="img/mapa/most.webp" alt="duhový most" style="left:${(R("ohen").x + Z.x) / 2}%;top:${(R("ohen").y + Z.y) / 2}%">` : "") +
-    (tady ? `<div class="figurka" style="left:${tady.x}%;top:${tady.y}%"></div>` : "");
+    (tady ? `<div class="figurka" style="left:${tady.x}%;top:${tady.y}%"></div>${p.postava ? `<img class="figurka-hrdina" src="img/postavy/${p.postava}-cela.webp" alt="" style="left:${tady.x}%;top:${tady.y}%">` : ""}` : "");
   if (tady) drawDragon($("#more .figurka"), p.skin);
   $("#mZpet").onclick = () => obrazovka("vesnice");
   $("#mList").onclick = () => { SND.click(); obrazovka("mapa"); };
@@ -440,6 +489,7 @@ OBR.rodice = () => {
 function start() {
   const p = profil();
   if (!p) return obrazovka(DB.profily.length ? "profily" : "novy");
+  if (!p.postava) return obrazovka("postava");
   if (!p.prolog) return obrazovka("prolog");
   obrazovka("vesnice");
 }

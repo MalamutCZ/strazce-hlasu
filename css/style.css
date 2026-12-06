@@ -53,6 +53,9 @@ label.chip input{width:auto}
 .hud{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px max(4vw,12px);background:linear-gradient(#24384add,#1d2b3af2);color:#fff;border-bottom:3px solid var(--gold);backdrop-filter:blur(6px)}
 .hud-art{width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(#bfe8ff,#5fa8d8);display:grid;place-items:center;overflow:hidden;padding:3px}
 .hud-art .art{width:52px}
+.hud-art .art img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;display:block}
+.hud-art:has(img){padding:0;background:radial-gradient(#fff4d6,#e6c98a)}
+.hud-art:has(img) .art{width:100%;height:100%}
 .hud-jm{flex:1;font:900 19px "Cinzel",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud-jm span{font:800 15px "Nunito";color:var(--gold)}
 .gem{display:inline-block;width:14px;height:20px;background:linear-gradient(135deg,#a8ffe0,#2fd39a 50%,#138a62);clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%)}
@@ -273,6 +276,17 @@ label.chip input{width:auto}
 .tab select{font-size:15px;padding:4px 6px}
 .nahravky{display:flex;flex-wrap:wrap;gap:8px}
 
+/* výběr postavy */
+.plavba.vyber-postavy{background:radial-gradient(ellipse 70% 55% at 50% 85%,#cfe9a0 0%,#9fd07a 35%,#6fae5f 70%,#4f8a4d 100%)}
+.plavba.vyber-postavy::before{background:radial-gradient(circle at 20% 30%,#fff6 0 2px,#0000 3px) 0 0/80px 60px,radial-gradient(circle at 70% 60%,#ffe9a066 0 2px,#0000 3px) 0 0/120px 90px}
+.vyber-postavy .pl-ostrov{width:min(26cqw,280px);top:52%}
+.vyber-postavy .pl-img{filter:drop-shadow(0 14px 10px #2a4a2a55)}
+.po-postava.stred .pl-img{animation:houpe 3s ease-in-out infinite}
+.po-postava.vybrana .pl-img{animation:plSkok .6s ease-out}
+.radek.stred{justify-content:center}
+.profil-btn{display:flex;align-items:center;gap:12px}.profil-btn img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--gold);background:#fff4d6}
+.figurka-hrdina{position:absolute;width:clamp(34px,4.5%,70px);transform:translate(-210%,-40%);z-index:4;pointer-events:none;animation:houpe 2.2s ease-in-out infinite}
+
 /* mapa – listování */
 .plavba{position:relative;container-type:inline-size;height:clamp(300px,52vw,540px);border:4px solid var(--leather);border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 90px #0a3d6a88,0 12px 26px #3a2a1a50;background:radial-gradient(ellipse 70% 60% at 50% 55%,#6fd3dc 0%,#3aa6c9 50%,#2783b4 80%,#1b5f8f 100%);touch-action:pan-y;user-select:none;outline:none}
 .plavba::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 30%,#fff3 0 1px,#0000 2px) 0 0/90px 70px,radial-gradient(ellipse at 70% 60%,#fff2 0 1px,#0000 2px) 0 0/130px 90px;opacity:.8}
@@ -291,6 +305,9 @@ label.chip input{width:auto}
 .pl-most{position:absolute;width:75%;left:-62%;top:20%;transform:scaleX(-1)}
 .pl-drak{position:absolute;left:calc(50% - 25cqw);top:58%;width:min(11cqw,120px);z-index:20;pointer-events:none;animation:houpe 2s ease-in-out infinite}
 .pl-drak.skok{animation:plSkok .6s ease-out}
+.pl-hrdina{position:absolute;left:calc(50% - 30cqw);top:46%;width:min(10cqw,110px);z-index:21;pointer-events:none;filter:drop-shadow(0 8px 8px #0b3a5a55);animation:houpe 2.4s ease-in-out infinite}
+.pl-hrdina.skok{animation:plSkok .6s ease-out}
+.pl-drak.s-hrdinou{left:calc(50% - 21cqw);top:62%;width:min(8cqw,90px)}
 @keyframes plSkok{40%{transform:translateY(-28%) rotate(-6deg)}}
 .pl-sip{position:absolute;top:50%;transform:translateY(-50%);z-index:30;width:clamp(44px,6cqw,64px);aspect-ratio:1;border-radius:50%;border:3px solid var(--gold);background:linear-gradient(var(--leather),#4a2e16);color:#fff7d6;font:900 clamp(26px,4cqw,40px)/1 "Cinzel",serif;cursor:pointer;box-shadow:0 4px 10px #0005}
 .pl-sip.vlevo{left:12px}.pl-sip.vpravo{right:12px}
@@ -301,14 +318,14 @@ label.chip input{width:auto}
 .pl-tecky i{width:14px;height:14px;border-radius:50%;background:#b9b2a3;border:2px solid #fff;box-shadow:0 1px 3px #0004;cursor:pointer;transition:transform .2s}
 .pl-tecky i.uci{background:#3aa6c9}.pl-tecky i.mistr{background:#9b7bff}.pl-tecky i.zapec{background:#8a6a4a}.pl-tecky i.misto{background:#d9a93c}
 .pl-tecky i.ted{transform:scale(1.5);border-color:var(--gold)}
-@media(max-width:600px){.kratke{display:none}.plavba{height:clamp(300px,90vw,460px)}.pl-ostrov{width:62cqw}.pl-drak{left:calc(50% - 33cqw)}}
+@media(max-width:600px){.kratke{display:none}.vyber-postavy .pl-ostrov{width:44cqw}.pl-hrdina{left:calc(50% - 40cqw);width:15cqw}.pl-drak.s-hrdinou{left:calc(50% - 28cqw)}.plavba{height:clamp(300px,90vw,460px)}.pl-ostrov{width:62cqw}.pl-drak{left:calc(50% - 33cqw)}}
 
 @media(max-width:860px){.rodice{grid-template-columns:minmax(0,1fr)}.zrcadlo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
   .more{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px;padding:16px 6px}
   .ostrov{position:relative;left:auto!important;top:auto!important;transform:none;width:auto}
   .ostrov.skryty{opacity:1;pointer-events:auto}
-  .cesta,.figurka,.most,.ostrov.misto.vez,.vlnky,.melcina-o,.mraky,.kompas{display:none}
+  .figurka-hrdina,.cesta,.figurka,.most,.ostrov.misto.vez,.vlnky,.melcina-o,.mraky,.kompas{display:none}
   .ostrov:hover{transform:scale(1.04)}
   .bublina{font-size:13px;max-width:60%}
   .sova-okno{flex-direction:column;align-items:stretch}.sova-okno .art{width:90px;margin-bottom:-30px;z-index:1}

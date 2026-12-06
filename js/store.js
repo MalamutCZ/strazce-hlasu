@@ -10,7 +10,7 @@ function noveHlasky() {
 }
 function novyProfil(jmeno) {
   return {
-    id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", drak: "", skin: "zeleny",
+    id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", postava: "", drak: "", skin: "zeleny",
     prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
     smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", limit: true, vytvoren: Date.now()
   };
