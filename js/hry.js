@@ -113,7 +113,13 @@ function hraKarty(root, cfg, done) {
   const items = cfg.items.filter(x => slovoPovoleno(cfg.p, x[0]));
   const max = items.reduce((a, x) => a + x[1], 0);
   let hp = max, ok = 0, znovu = 0, i = 0, n = 0;
-  const mon = SOUND[cfg.id].monster || "zelik";
+  // tvor do souboje: malovaný tvor ostrova (přednostně ještě nechycený), jinak původní obluda hlásky
+  const mon = (() => {
+    const kr = SOUND[cfg.id].region, tv = Object.keys((typeof TVOROVE_KRAJE !== "undefined" && TVOROVE_KRAJE[kr]) || {});
+    if (!tv.length) return MONS[SOUND[cfg.id].monster] ? SOUND[cfg.id].monster : "lavoun";
+    const nove = tv.filter(t => !(cfg.p.chyceno || {})[t]);
+    const z = nove.length ? nove : tv; return z[Math.floor(Math.random() * z.length)];
+  })();
   root.innerHTML = `<div class="hra karty">
     ${souboj ? `<div class="arena" id="kAr"><div class="deco">${arenaSVG(cfg.biome || "forest")}</div>${hrdinaPoza(cfg.p, "mluvi", "v-arene")}<div class="art hrdina" id="kHero"></div><div class="foe" id="kFoe"><b>${esc(MONS[mon].n)}</b><div class="srdce" id="kHp"></div><div class="art" id="kMon"></div></div></div>`
       : `<div class="krystal-scena"><div class="krystal" id="kKr"><i id="kFill"></i><span>${esc(SOUND[cfg.id].label)}</span></div>${hrdinaPoza(cfg.p, "mluvi", "u-krystalu")}<div class="art hrdina maly" id="kHero"></div></div>`}

@@ -117,7 +117,11 @@ function monSVG(id) {
     <ellipse cx="80" cy="152" rx="56" ry="6" fill="#000" opacity=".2"/>
     ${front ? "" : extraSVG(ex, P, O)}${body}${front ? extraSVG(ex, P, O) : ""}</svg>`;
 }
-function drawMon(el, id, _px, silhouette) { put(el, monSVG(id), silhouette); }
+function drawMon(el, id, _px, silhouette) {
+  const M = MONS[id];
+  if (M && M.img) put(el, `<img class="tvor-obr" src="${M.img}" alt="${M.n}">`, silhouette);
+  else put(el, monSVG(id), silhouette);
+}
 
 /* ---------- truhla a razítko ---------- */
 function drawChest(el, otevrena = true) { put(el, `<img class="truhla-obr" src="img/odmeny/${otevrena ? "truhla-otevrena" : "truhla"}.webp" alt="Truhla">`); }

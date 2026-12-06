@@ -484,3 +484,7 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 
 /* obrázky slov */
 .obrazek .obr-slova{width:1em;height:1em;object-fit:contain;display:block;margin:auto}
+
+/* malovaní tvorové */
+.tvor-obr{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
+.art.sil .tvor-obr{filter:brightness(0);opacity:.25}

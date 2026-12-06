@@ -2,7 +2,6 @@
 // Animace řeší CSS (třídy .wing-b, .wing-f, .tail, .eye, .head, .fire, .owl-*).
 
 const MONS = {
-  zelik: { n: "Zelík", t: "A", p: "toxic" },
   lavoun: { n: "Lávoun", t: "A", p: "lava" },
   zhavak: { n: "Žhavák", t: "C", p: "lava" },
   bublak: { n: "Bublák", t: "A", p: "slime" },
@@ -12,6 +11,11 @@ const MONS = {
   houbar: { n: "Houbař", t: "A", p: "shroom" },
   stinek: { n: "Stínek", t: "B", p: "shadow" }
 };
+/* Malovaní tvorové ostrovů: obrázky v img/tvorove/<kraj>/<id>.webp. V souboji na ostrově se střídají. */
+const TVOROVE_KRAJE = {
+  ozveny: { aja: "Ája", ozik: "Ozík", ulik: "Ulík", ejka: "Ejka", iki: "Iki", zelik: "Zelík", kvitko: "Kvítko", pylik: "Pylík", rosicka: "Rosička", skalik: "Skalík" }
+};
+for (const [kr, tv] of Object.entries(TVOROVE_KRAJE)) for (const [id, n] of Object.entries(tv)) MONS[id] = { n, img: `img/tvorove/${kr}/${id}.webp`, kraj: kr };
 Object.assign(MEXTRA, { zelik: "leaves", lavoun: "drip", zhavak: "flame", bublak: "bubbles", zabobr: "bubbles", vichrik: "ice", mrazik: "ice", houbar: "cap", stinek: "hood" });
 
 /* ---------- drak ---------- */
