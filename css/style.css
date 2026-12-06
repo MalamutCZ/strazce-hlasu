@@ -455,3 +455,13 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 @keyframes jzDole{0%,17%{opacity:1}35%,88%{opacity:0}100%{opacity:1}}
 .jz-bod,.jz-hrbolek{animation:jzBlik 6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes jzBlik{0%,38%{opacity:.25;transform:scale(1)}45%,55%,65%,75%{opacity:1;transform:scale(1.35)}50%,60%,70%,80%{opacity:1;transform:scale(1)}90%,100%{opacity:.25}}
+
+/* sova Ozvěnka – malované pózy */
+.sova-obr{display:block;width:100%;height:auto;transform-origin:50% 95%;animation:sovaDech 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px #0004)}
+.sova-obr.sova-spi{animation-duration:5s}
+.sova-obr.sova-chvali{animation:sovaHop .9s ease-in-out 3,sovaDech 3.2s ease-in-out 2.7s infinite}
+@keyframes sovaDech{50%{transform:scale(1.025,.985)}}
+@keyframes sovaHop{50%{transform:translateY(-10%)}}
+.sova-okno .art{width:clamp(120px,18vw,200px)}
+.vesnice-scena.ilustrace .sova-strom:has(.sova-spi){width:16%;top:6%;left:8%}
+@media (prefers-reduced-motion:reduce){.sova-obr{animation:none}}

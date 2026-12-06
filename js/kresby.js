@@ -84,7 +84,13 @@ function owlSVG() {
   <ellipse cx="50" cy="34" rx="12" ry="5" fill="#fff" opacity=".25" transform="rotate(-20 50 34)"/>
   </g></svg>`;
 }
-function drawOwl(el) { put(el, owlSVG()); }
+// sova Ozvěnka jako malovaný obrázek; póza: mluvi | chvali | ukazuje | premysli | spi
+const SOVA_POZY = ["mluvi", "chvali", "ukazuje", "premysli", "spi"];
+function drawOwl(el, poza = "mluvi") {
+  if (!el) return;
+  if (!SOVA_POZY.includes(poza)) poza = "mluvi";
+  el.innerHTML = `<img class="sova-obr sova-${poza}" src="img/sova/${poza}.webp" alt="Sova Ozvěnka">`;
+}
 
 /* ---------- ostrovy ---------- */
 function islandFeature(kind) {

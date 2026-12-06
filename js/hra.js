@@ -32,9 +32,10 @@ $("#bProfil").onclick = () => obrazovka("profily");
 $("#hudArtBtn").onclick = () => obrazovka(document.body.dataset.obr === "vesnice" ? "postava" : "vesnice", { zmena: true });
 
 /* ---------- sova: dialogové okno ---------- */
-function sova(text, tlacitka) {
+function sova(text, tlacitka, poza = "mluvi") {
   return new Promise(ok => {
     const o = $("#sova");
+    drawOwl($("#sovaArt"), poza);
     o.hidden = false;
     $("#sovaText").textContent = text;
     const b = $("#sovaBtns"); b.innerHTML = "";
@@ -180,7 +181,7 @@ OBR.vesnice = () => {
     </div>
     <div class="dnes">Dnes: ${[0, 1].map(i => `<span class="razitko ${d.vypravy > i ? "" : "prazdne"}">${i ? "O" : "R"}</span>`).join("")} ${d.vypravy >= 2 ? "Truhla otevřena – čas na domluvenou odměnu!" : ""}</div>
   </section>`;
-  drawOwl($("#vSova")); drawDragon($("#vDrak"), p.skin);
+  drawOwl($("#vSova"), spi ? "spi" : "mluvi"); drawDragon($("#vDrak"), p.skin);
   const txt = spi ? dosad(nahoda(SCENES.sleep), p) : dosad(nahoda(SCENES.hello), p);
   $("#vBub").textContent = txt; setTimeout(() => Hlas.rekni(txt), 400);
   $("#vVyprava").onclick = () => obrazovka("vyprava");
@@ -402,7 +403,7 @@ OBR.vyprava = async arg => {
     const uvod = k.rozcvicka ? (k.game === "dech" ? "Nejdřív rozcvička: dračí dech rozfouká mlhu." : "Rozcvičíme pusu v Kouzelném zrcadle.")
       : k.game === "musle" ? "Kouzelná mušle si pamatuje hlas. Nahraj se a poslechni si, jak ti to jde."
       : `Letíme do kraje ${kraj(k.id).name}. ${k.game === "souboj" ? "Hlídá ho obluda – poraž ji správnými slabikami!" : k.game === "krystal" ? "Nabij krystal hlásky " + SOUND[k.id].label + "." : "Vrátíme obyvatelům slova."}`;
-    await sova(uvod);
+    await sova(uvod, null, "ukazuje");
     if (document.body.dataset.obr !== "vyprava") return;
     // pozadí kraje, do kterého se letí (jen když už má ilustraci)
     const kr = k.id ? kraj(k.id).id : null, b = document.body;
@@ -423,8 +424,8 @@ OBR.vyprava = async arg => {
   drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
   $("#xDomu").onclick = () => obrazovka("vesnice");
   for (const z of zpravy) {
-    if (z.typ === "uroven") await sova(`Úžasné! ${SOUND[z.id].name} jde tak dobře, že otevíráme další úroveň: ${SOUND[z.id].levels[z.lvl - 1].name}.`);
-    if (z.typ === "mistr") await sova(`Krystal ${SOUND[z.id].label} je skoro celý! Ať se podívá dospělý – potvrdí, že jsi Mistr.`);
+    if (z.typ === "uroven") await sova(`Úžasné! ${SOUND[z.id].name} jde tak dobře, že otevíráme další úroveň: ${SOUND[z.id].levels[z.lvl - 1].name}.`, null, "chvali");
+    if (z.typ === "mistr") await sova(`Krystal ${SOUND[z.id].label} je skoro celý! Ať se podívá dospělý – potvrdí, že jsi Mistr.`, null, "chvali");
   }
 };
 
