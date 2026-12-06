@@ -481,3 +481,6 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .truhla-mala.otevrena{animation:sovaHop .9s ease-in-out 3}
 .truhla-velka{display:block;width:min(200px,40vw);margin:0 auto 6px;animation:vylihl .8s cubic-bezier(.3,1.6,.5,1)}
 .truhla-obr,.ik-doplnek{width:100%;height:auto}
+
+/* obrázky slov */
+.obrazek .obr-slova{width:1em;height:1em;object-fit:contain;display:block;margin:auto}

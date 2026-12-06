@@ -1,6 +1,7 @@
 // Obsah hry: kraje, hlásky a jejich úrovně.
 // Slova a cvičení vycházejí z návrhu karet hlásek – do ostrého provozu je musí schválit logoped.
-// Obrázky slov jsou zatím systémové emoji, později je nahradí vlastní ilustrace.
+// Obrázky slov: slovo → soubor v img/slova/. Slovo, které tu není, se zobrazí s emoji.
+const SLOVA_OBR = { jablko: "jablko", auto: "auto", "kočka": "kocka", "míč": "mic", pes: "pes", strom: "strom", kniha: "kniha", ryba: "ryba", "hvězda": "hvezda" };
 
 const REGIONS = [
   { id: "ozveny", name: "Údolí ozvěn", kind: "valley", top: "#9fdc7c", side: "#6a9e4f", x: 34, y: 80 },

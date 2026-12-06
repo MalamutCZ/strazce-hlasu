@@ -181,7 +181,7 @@ function hraSlova(root, cfg, done) {
     ${rodicTlacitka(Rec.umi)}</div>`;
   const ukaz = () => {
     const u = ukoly[i]; pokus = 0;
-    root.querySelector("#sObr").textContent = u.obr;
+    { const so = root.querySelector("#sObr"), f = !vety && SLOVA_OBR[u.t]; if (f) so.innerHTML = `<img class="obr-slova" src="img/slova/${f}.webp" alt="${esc(u.t)}">`; else so.textContent = u.obr; }
     root.querySelector("#sTxt").textContent = vety ? u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : u.t);
     root.querySelector("#sSlysel").textContent = "";
     root.querySelector(".rodic").classList.toggle("skryte", Rec.umi);
