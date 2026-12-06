@@ -13,7 +13,7 @@ const Hlas = {
     if (!DB.hlasSovy) return;
     try {
       if (!this.hlas) this.pripravit();
-      const u = new SpeechSynthesisUtterance(text.replace(/-/g, " "));
+      const u = new SpeechSynthesisUtterance(proHlas(text));
       u.lang = "cs-CZ"; u.rate = rychlost || 0.95; u.pitch = 1.1;
       if (this.hlas) u.voice = this.hlas;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -22,6 +22,15 @@ const Hlas = {
   zticha() { try { speechSynthesis.cancel(); } catch (e) {} }
 };
 try { speechSynthesis.onvoiceschanged = () => Hlas.pripravit(); } catch (e) {}
+
+// Úprava textu pro předčítání: slova psaná VELKÝMI písmeny (hlásky a slabiky na kartách: A, LÁ, BUM)
+// převedeme na malá, jinak je syntéza čte jako „velké A“. Pomlčky mezi hláskami = krátká pauza.
+function proHlas(text) {
+  return String(text)
+    .replace(/(\p{Lu})-(?=\p{Lu})/gu, "$1, ")
+    .replace(/-/g, " ")
+    .replace(/(?<!\p{L})\p{Lu}{1,5}(?!\p{L})/gu, s => s.toLowerCase());
+}
 
 /* ---------- porovnání slov ---------- */
 function bezDiakritiky(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, ""); }
