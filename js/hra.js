@@ -175,13 +175,13 @@ OBR.prolog = async () => {
 
 /* vesnice */
 OBR.vesnice = () => {
-  const p = profil(), d = den(p), spi = p.limit && d.vypravy >= 2;
+  const p = profil(), d = den(p), spi = drakSpi(p);
   const st = stadiumDraka(p);
   V().innerHTML = `<section class="vesnice">
     <div class="vesnice-scena ilustrace"><div class="art sova-strom" id="vSova"></div>${p.postava ? `<img class="hrdina-vesnice" src="img/postavy/${p.postava}-cela.webp" alt="">` : ""}<div class="art drak-vesnice st${st} ${spi ? "spi" : ""}" id="vDrak"></div>
     <div class="bublina" id="vBub"></div></div>
     <div class="vesnice-menu">
-      <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
+      <button class="btn big gold" id="vVyprava" ${spi ? "disabled" : ""}>${spi ? "💤 Drak spí – zase zítra" : d.vypravy >= 2 ? "▶ Další výprava" : d.vypravy ? "▶ Odpolední výprava" : "▶ Vyrazit na výpravu"}</button>
       <button class="btn big" id="vMapa"><i class="ik ik-mapa"></i> Mapa říše</button>
       <button class="btn big ghost" id="vSbirka"><i class="ik ik-kniha"></i> Kniha tvorů</button>
     </div>
@@ -216,12 +216,13 @@ function stavKraje(p, r) {
   return { ss, zive: st.some(t => t === "uci" || t === "mistr"), zapec: st.length && st.every(t => t === "zapec"), castZapec: st.some(t => t === "zapec"), mistr: st.length && st.every(t => t === "mistr" || t === "zapec") && st.includes("mistr") };
 }
 function detailKraje(p, r) {
-  const ss = SOUNDS.filter(s => s.region === r.id), spi = p.limit && den(p).vypravy >= 2;
+  const ss = SOUNDS.filter(s => s.region === r.id), spi = drakSpi(p);
   return `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
-    const st = stav(p, s.id), lv = uroven(p, s.id);
-    const popis = { uci: "Učí se – úroveň " + lv + " z " + s.levels.length, mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
+    const st = stav(p, s.id), lv = maObsah(s.id) ? hratelnaUroven(p, s.id) : 1, zam = st === "uci" && lv === 0;
+    const co = zam || (st === "uci" && lv < uroven(p, s.id)) ? coOdemkne(p, s.id) : null;
+    const popis = { uci: !maObsah(s.id) ? "" : zam ? `Zamčeno – nejdřív zvládni úroveň 1 na ostrově ${esc(co.kraj.name)}` : "Učí se – úroveň " + lv + " z " + s.levels.length + (co ? ` (další úroveň po zvládnutí úrovně ${co.uroven} na ostrově ${esc(co.kraj.name)})` : ""), mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
     return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
-      ${st === "uci" ? `<div class="hvezdy">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
+      ${st === "uci" && !zam && maObsah(s.id) ? `<div class="hvezdy">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
       <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
   }).join("")}</div>`;
 }
@@ -379,15 +380,27 @@ function krokPro(p, id, lvl, hra) {
   return Object.assign({ id, lvl, game: hra || L.game, biome: BIOM[kraj(id).kind], tip: L.tip || s.tip }, L, hra ? { game: hra } : {});
 }
 function sestavVypravu(p) {
-  const uci = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "uci");
+  const uci = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "uci" && hratelnaUroven(p, s.id) >= 1);
   const mistri = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "mistr");
   const kroky = [{ game: Math.random() < 0.5 ? "dech" : "zrcadlo", rozcvicka: true }];
   let hl = uci.filter(s => s.id !== "VOK"); if (!hl.length) hl = uci;
   hl = hl.sort(() => Math.random() - 0.5).slice(0, 2);
-  hl.forEach(s => kroky.push(krokPro(p, s.id, uroven(p, s.id))));
+  hl.forEach(s => kroky.push(krokPro(p, s.id, hratelnaUroven(p, s.id))));
   if (mistri.length) { const m = nahoda(mistri); kroky.push(krokPro(p, m.id, 3 + Math.floor(Math.random() * 3))); }
-  else { const o = uci.find(s => !hl.includes(s)); if (o) kroky.push(krokPro(p, o.id, uroven(p, o.id))); else if (hl[0] && uroven(p, hl[0].id) > 1) kroky.push(krokPro(p, hl[0].id, uroven(p, hl[0].id) - 1)); }
-  if (hl[0]) { const lv = Math.max(uroven(p, hl[0].id), 1); kroky.push(Object.assign(krokPro(p, hl[0].id, lv), { game: "musle" })); }
+  else { const o = uci.find(s => !hl.includes(s)); if (o) kroky.push(krokPro(p, o.id, hratelnaUroven(p, o.id))); else if (hl[0] && hratelnaUroven(p, hl[0].id) > 1) kroky.push(krokPro(p, hl[0].id, hratelnaUroven(p, hl[0].id) - 1)); }
+  if (hl[0]) { const lv = Math.max(hratelnaUroven(p, hl[0].id), 1); kroky.push(Object.assign(krokPro(p, hl[0].id, lv), { game: "musle" })); }
+  // delší výprava: další cvičení hlásek (střídá aktuální a předchozí úroveň, ať se opakuje i zvládnuté)
+  const navic = { kratka: 0, delsi: 2, dlouha: 4 }[p.delkaVypravy] || 0;
+  for (let k = 0; k < navic && uci.length; k++) {
+    const s = uci[k % uci.length], lv = hratelnaUroven(p, s.id);
+    let krok;
+    if (k % 2 === 0) { // stejná úroveň, ale v jiné minihře (krystal ↔ souboj), ať se to neopakuje
+      const g = SOUND[s.id].levels[lv - 1].game; krok = krokPro(p, s.id, lv, g === "krystal" ? "souboj" : g === "souboj" ? "krystal" : null);
+    } else if (lv > 1) krok = krokPro(p, s.id, lv - 1); // opakování zvládnuté úrovně
+    else krok = { game: k % 4 === 1 ? "zrcadlo" : "dech", rozcvicka: true };
+    kroky.splice(kroky.length - (hl[0] ? 1 : 0), 0, krok);
+  }
+  if (navic >= 2) kroky.push({ game: kroky[0].game === "dech" ? "zrcadlo" : "dech", rozcvicka: true });
   if (kroky.length < 3) kroky.push({ game: kroky[0].game === "dech" ? "zrcadlo" : "dech", rozcvicka: true });
   return kroky;
 }
@@ -395,7 +408,7 @@ function sestavVypravu(p) {
 /* výprava */
 OBR.vyprava = async arg => {
   const p = profil();
-  const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, uroven(p, arg.trenink))] : sestavVypravu(p);
+  const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, Math.max(1, hratelnaUroven(p, arg.trenink)))] : sestavVypravu(p);
   const zpravy = []; let zisk = 0;
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="xZpet">← Domů</button><h1 id="xNadpis"></h1><div class="kroky" id="xKroky"></div></div><div id="xHra"></div></section>`;
   $("#xZpet").onclick = () => obrazovka("vesnice");
@@ -425,12 +438,13 @@ OBR.vyprava = async arg => {
   if (!(arg && arg.trenink)) { d.vypravy++; pripis(p, 10); }
   uloz(); hud(); zisk = p.smaragdy - sm0;
   $("#xHra").innerHTML = `<div class="panel stred konec"><div class="konec-scena">${p.postava ? `<img class="hrdina-poza skok" src="img/postavy/${p.postava}-radost.webp" alt="">` : ""}<div class="art" id="xDrak"></div></div><h2>${arg && arg.trenink ? "Trénink hotový!" : "Výprava splněna!"}</h2><p class="velky">+${zisk} smaragdů ✨</p>
-    ${d.vypravy >= 2 && !(arg && arg.trenink) ? `<img class="truhla-velka" src="img/odmeny/truhla-otevrena.webp" alt=""><p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
+    ${d.vypravy === 2 && !(arg && arg.trenink) ? `<img class="truhla-velka" src="img/odmeny/truhla-otevrena.webp" alt=""><p class="velky">Dvě výpravy za den! Truhla je otevřená – běž za mámou nebo tátou pro odměnu.</p>` : ""}
     <button class="btn big gold" id="xDomu">Domů do vesnice</button></div>`;
   drawDragon($("#xDrak"), p.skin); $("#xDrak").classList.add("radost"); SND.level(); jiskry($("#xDrak"), 24);
   $("#xDomu").onclick = () => obrazovka("vesnice");
   for (const z of zpravy) {
     if (z.typ === "uroven") await sova(`Úžasné! ${SOUND[z.id].name} jde tak dobře, že otevíráme další úroveň: ${SOUND[z.id].levels[z.lvl - 1].name}.`, null, "chvali");
+    if (z.typ === "ceka") { const co = coOdemkne(p, z.id); await sova(`${SOUND[z.id].name} ti jde skvěle! Další úroveň se otevře, až zvládneš úroveň ${z.lvl} na ostrově ${co ? co.kraj.name : "před ním"}.`, null, "ukazuje"); }
     if (z.typ === "mistr") await sova(`Krystal ${SOUND[z.id].label} je skoro celý! Ať se podívá dospělý – potvrdí, že jsi Mistr.`, null, "chvali");
   }
 };
@@ -484,7 +498,9 @@ OBR.rodice = () => {
       <label>Jméno draka<input id="rDr" value="${esc(p.drak)}" maxlength="14"></label>
       <label>Přísnost rozpoznávání slov<select id="rPr"><option value="mirna">mírná (doporučeno na začátek)</option><option value="stredni">střední</option><option value="prisna">přísná</option></select></label>
       <label>Citlivost foukání (Dračí dech)<select id="rDech"><option value="vysoka">vysoká – stačí jemný fouk (doporučeno)</option><option value="stredni">střední</option><option value="nizka">nízká – hlučná místnost</option></select></label>
-      <label class="chip"><input type="checkbox" id="rLim" ${p.limit ? "checked" : ""}> Denní limit 2 výpravy (doporučeno)</label>
+      <label>Výprav za den<select id="rLimN"><option value="2">2 (doporučeno)</option><option value="3">3</option><option value="4">4</option><option value="0">bez omezení</option></select></label>
+      <label>Délka jedné výpravy<select id="rDelka"><option value="kratka">krátká – asi 5 minut</option><option value="delsi">delší – asi 8 minut</option><option value="dlouha">dlouhá – asi 12 minut</option></select></label>
+      <label class="chip"><input type="checkbox" id="rPost" ${p.postupne !== false ? "checked" : ""}> Postupné odemykání ostrovů (úroveň na dalším ostrově až po zvládnutí stejné úrovně na předchozím)</label>
       <div class="radek"><button class="btn" id="rUloz">Uložit</button><button class="btn ghost" id="rReset">Povolit ještě jednu výpravu dnes</button></div></div>
     <div class="panel"><h2>Dračí deník</h2><p class="mala">Úspěšnost = povedené pokusy / všechny pokusy. Úroveň se zvýší po 3 dnech s úspěšností aspoň 80 %.</p>
       <table class="tab"><thead><tr><th>Den</th><th>Hláska</th><th>Úroveň</th><th>Úspěšnost</th></tr></thead><tbody>${radky.map(r => `<tr><td>${r.d}</td><td>${esc(SOUND[r.id].label)}</td><td>${r.lvl}</td><td>${r.c ? Math.round(r.ok / r.c * 100) + " %" : "–"}</td></tr>`).join("") || `<tr><td colspan="4">Zatím žádné záznamy.</td></tr>`}</tbody></table>
@@ -495,13 +511,13 @@ OBR.rodice = () => {
     <div class="panel"><h2>Profily</h2><div class="radek"><button class="btn" id="rProf">Přepnout hrdinu</button><button class="btn ghost" id="rNovy">＋ Nový hrdina</button><button class="btn ghost" id="rSmaz">Smazat tento profil</button></div>
       <p class="mala">Hra doplňuje logopedickou péči, nenahrazuje ji. Obsah cvičení je návrh, který schvaluje logoped.</p></div>
   </div></section>`;
-  $("#rPr").value = p.prisnost; $("#rDech").value = p.citlivostDechu || "vysoka";
+  $("#rPr").value = p.prisnost; $("#rLimN").value = String(limitVyprav(p)); $("#rDelka").value = p.delkaVypravy || "kratka"; $("#rDech").value = p.citlivostDechu || "vysoka";
   $("#rExp").value = exportKod(p);
   $("#rZpet").onclick = () => { brana = false; obrazovka("vesnice"); };
   document.querySelectorAll("[data-stav]").forEach(s => s.onchange = () => { p.hlasky[s.dataset.stav] = s.value; uloz(); });
   document.querySelectorAll("[data-lvl]").forEach(s => s.onchange = () => { p.uroven[s.dataset.lvl] = +s.value; p.dobreDny[s.dataset.lvl] = []; uloz(); });
   document.querySelectorAll("[data-mistr]").forEach(b => b.onclick = () => { p.hlasky[b.dataset.mistr] = "mistr"; delete p.mistrKandidat[b.dataset.mistr]; uloz(); OBR.rodice(); });
-  $("#rUloz").onclick = e => { p.jmeno = $("#rJm").value.trim().slice(0, 16) || p.jmeno; p.drak = $("#rDr").value.trim().slice(0, 14); p.prisnost = $("#rPr").value; p.citlivostDechu = $("#rDech").value; p.limit = $("#rLim").checked; uloz(); hud(); e.target.textContent = "Uloženo ✔"; };
+  $("#rUloz").onclick = e => { p.jmeno = $("#rJm").value.trim().slice(0, 16) || p.jmeno; p.drak = $("#rDr").value.trim().slice(0, 14); p.prisnost = $("#rPr").value; p.citlivostDechu = $("#rDech").value; p.limitVyprav = +$("#rLimN").value; p.limit = p.limitVyprav > 0; p.delkaVypravy = $("#rDelka").value; p.postupne = $("#rPost").checked; uloz(); hud(); e.target.textContent = "Uloženo ✔"; };
   $("#rReset").onclick = e => { const d = den(p); d.vypravy = Math.min(d.vypravy, 1); uloz(); e.target.textContent = "Hotovo ✔"; };
   $("#rKop").onclick = async e => { try { await navigator.clipboard.writeText($("#rExp").value); e.target.textContent = "Zkopírováno ✔"; } catch (x) { $("#rExp").select(); e.target.textContent = "Označeno – Ctrl+C"; } };
   $("#rImpOk").onclick = () => { try { const n = importKod($("#rImp").value); DB.aktivni = n.id; uloz(); $("#rImpMsg").textContent = "Načteno ✔"; hud(); } catch (x) { $("#rImpMsg").textContent = "Kód se nepodařilo přečíst."; } };

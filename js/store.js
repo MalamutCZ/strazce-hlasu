@@ -12,7 +12,7 @@ function novyProfil(jmeno) {
   return {
     id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", postava: "", drak: "", skin: "zeleny",
     prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
-    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, vytvoren: Date.now()
+    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, limitVyprav: 2, delkaVypravy: "kratka", postupne: true, vytvoren: Date.now()
   };
 }
 let DB = { profily: [], aktivni: null, zvuk: true, hlasSovy: true };
@@ -26,6 +26,33 @@ function den(p) { const k = dnes(); return (p.dny[k] = p.dny[k] || { vypravy: 0,
 function uroven(p, id) { return p.uroven[id] || 1; }
 function stav(p, id) { return p.hlasky[id] || "spi"; }
 function maObsah(id) { return !!(SOUND[id] && SOUND[id].levels); }
+
+// Kolik výprav za den (0 = bez omezení). Starší profily měly jen zaškrtávátko „limit“.
+function limitVyprav(p) { if (p.limit === false) return 0; return p.limitVyprav == null ? 2 : +p.limitVyprav; }
+function drakSpi(p) { const l = limitVyprav(p); return l > 0 && den(p).vypravy >= l; }
+
+// Postupné odemykání ostrovů: hláska na dalším ostrově smí jen do úrovně, kterou už dítě zvládlo
+// na předchozím (cvičeném) ostrově. První cvičený ostrov omezení nemá. Ostrovy, které spí nebo jsou
+// zapečetěné, se v řetězu přeskakují.
+function zvladnuto(p, id) { return stav(p, id) === "mistr" ? SOUND[id].levels.length : uroven(p, id) - 1; }
+function strop(p, id) {
+  if (p.postupne === false) return Infinity;
+  const aktivni = SOUNDS.filter(s => maObsah(s.id) && (stav(p, s.id) === "uci" || stav(p, s.id) === "mistr"));
+  const poradi = REGIONS.map(r => r.id).filter(r => aktivni.some(s => s.region === r));
+  const i = poradi.indexOf(SOUND[id].region);
+  if (i <= 0) return Infinity;
+  const pred = aktivni.filter(s => s.region === poradi[i - 1]);
+  return Math.min(...pred.map(s => zvladnuto(p, s.id)));
+}
+// úroveň, kterou dítě opravdu hraje (0 = ostrov je zatím zamčený)
+function hratelnaUroven(p, id) { return Math.max(0, Math.min(uroven(p, id), strop(p, id), SOUND[id].levels.length)); }
+// který ostrov a úroveň je potřeba zvládnout, aby se odemkla další úroveň hlásky id
+function coOdemkne(p, id) {
+  const aktivni = SOUNDS.filter(s => maObsah(s.id) && (stav(p, s.id) === "uci" || stav(p, s.id) === "mistr"));
+  const poradi = REGIONS.map(r => r.id).filter(r => aktivni.some(s => s.region === r));
+  const i = poradi.indexOf(SOUND[id].region); if (i <= 0) return null;
+  return { kraj: REGIONS.find(r => r.id === poradi[i - 1]), uroven: hratelnaUroven(p, id) + 1 };
+}
 
 // Slovo se nesmí nabídnout, pokud obsahuje zapečetěnou hlásku.
 function slovoPovoleno(p, text) {
@@ -42,7 +69,8 @@ function zapisVysledek(p, id, lvl, ok, celkem) {
     if (!dd.includes(dnes())) dd.push(dnes());
     if (dd.length >= 3) {
       p.dobreDny[id] = [];
-      if (lvl < SOUND[id].levels.length) { p.uroven[id] = lvl + 1; zprava.push({ typ: "uroven", id, lvl: lvl + 1 }); }
+      if (lvl + 1 > strop(p, id) && lvl < SOUND[id].levels.length) { p.dobreDny[id] = dd; dd.length = 2; zprava.push({ typ: "ceka", id, lvl: lvl + 1 }); }
+      else if (lvl < SOUND[id].levels.length) { p.uroven[id] = lvl + 1; zprava.push({ typ: "uroven", id, lvl: lvl + 1 }); }
       else { p.mistrKandidat[id] = true; zprava.push({ typ: "mistr", id }); }
     }
   }
