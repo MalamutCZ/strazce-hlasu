@@ -137,14 +137,22 @@ label.chip input{width:auto}
 .kroky i.ok{background:#3fae5f}.kroky i.ted{background:var(--gold);box-shadow:0 0 10px #ffe08a}
 
 /* mapa – souostroví */
-.more{position:relative;aspect-ratio:16/11;border:4px solid var(--leather);border-radius:22px;box-shadow:inset 0 0 0 3px var(--gold),0 12px 26px #3a2a1a50;overflow:hidden;background:radial-gradient(circle at 50% 40%,#6cc4f0,#2f86c0 70%,#1f5f99);margin-bottom:18px}
-.more::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 30% 70%,#ffffff12 0 2px,#0000 3px 40px);animation:vlny 12s linear infinite}
-@keyframes vlny{to{background-position:40px 20px}}
+.more{position:relative;aspect-ratio:16/11;border:4px solid var(--leather);border-radius:22px;box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 90px #0a3d6a88,0 12px 26px #3a2a1a50;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 50%,#5cc6d6 0%,#3aa6c9 45%,#2783b4 78%,#1b5f8f 100%);margin-bottom:18px}
+.vlnky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:vlny 7s ease-in-out infinite alternate}
+.vlnky path{fill:none;stroke:#ffffff;stroke-opacity:.35;stroke-width:.35;stroke-linecap:round}
+@keyframes vlny{to{transform:translate(.6%,.4%)}}
+.melcina-o{position:absolute;width:21%;aspect-ratio:1.5;transform:translate(-50%,-42%);border-radius:50%;background:radial-gradient(closest-side,#c9f3ea 0%,#8fe0e0b0 45%,#6fd0e000 100%);pointer-events:none}
+.mraky{position:absolute;inset:0;z-index:5;pointer-events:none}
+.mrak{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px #0b3a5a40);animation:mrakPluje 9s ease-in-out var(--t) infinite alternate}
+.ostrov.skryty{opacity:0;pointer-events:none}
+.mrak.odchazi{animation:mrakOdchazi 2.6s ease-in forwards}
+@keyframes mrakPluje{to{transform:translate(-47%,-50%)}}
+@keyframes mrakOdchazi{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.4);opacity:0}}
 .ostrov{position:absolute;width:clamp(90px,14%,230px);transform:translate(-50%,-50%);display:grid;justify-items:center;background:none;border:0;padding:0;cursor:pointer;z-index:2;transition:transform .15s}
 .ostrov>img:first-child{width:100%;height:auto;filter:grayscale(var(--sed,0)) brightness(calc(1 - var(--sed,0) * .18)) drop-shadow(0 6px 6px #0b3a5a55);transition:filter 1.2s}
 .ostrov:hover{transform:translate(-50%,-54%) scale(1.05);z-index:3}
 .ostrov.zivy>img:first-child{animation:houpe 4s ease-in-out infinite}
-.ostrov.misto.vez{width:clamp(56px,8%,130px)}
+.ostrov.misto.vez{width:clamp(56px,8%,130px);z-index:6}
 .ostrov.vesnice .jmeno{background:linear-gradient(#b8892f,#7a5418)}
 .ostrov .pecet{position:absolute;width:46%;left:27%;top:24%;filter:drop-shadow(0 3px 4px #0008)}
 .ostrov .pecet.mala{width:22%;left:auto;right:4%;top:4%}
@@ -267,7 +275,8 @@ label.chip input{width:auto}
 @media(max-width:600px){
   .more{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px;padding:16px 6px}
   .ostrov{position:relative;left:auto!important;top:auto!important;transform:none;width:auto}
-  .cesta,.figurka,.most,.ostrov.misto.vez{display:none}
+  .ostrov.skryty{opacity:1;pointer-events:auto}
+  .cesta,.figurka,.most,.ostrov.misto.vez,.vlnky,.melcina-o,.mraky{display:none}
   .ostrov:hover{transform:scale(1.04)}
   .bublina{font-size:13px;max-width:60%}
   .sova-okno{flex-direction:column;align-items:stretch}.sova-okno .art{width:90px;margin-bottom:-30px;z-index:1}

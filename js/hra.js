@@ -173,14 +173,38 @@ OBR.mapa = () => {
   // figurka draka u prvního kraje, který se právě učí
   const tady = REGIONS.find((r, i) => vse[i].zive && !vse[i].mistr) || null;
   const misto = (cls, x, y, img, jmeno, extra = "", data = "") => `<button class="ostrov ${cls}" ${data} style="left:${x}%;top:${y}%;${extra}"><img src="img/mapa/${img}.webp" alt="" draggable="false">${jmeno}</button>`;
-  $("#more").innerHTML = cesta +
+  // moře: drobné vlnky na pevných místech (bez náhody, ať se mapa nehýbe mezi návštěvami)
+  const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const vlnky = `<svg class="vlnky" viewBox="0 0 160 110" aria-hidden="true">${Array.from({ length: 70 }, (_, i) => {
+    const x = 4 + rnd(i) * 152, y = 4 + rnd(i + 99) * 102, s = 1.4 + rnd(i + 7) * 1.6;
+    return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${s / 2} ${-s / 2} ${s} 0 q${s / 2} ${s / 2} ${s} 0"/>`;
+  }).join("")}</svg>`;
+  const melciny = [VS, ...REGIONS].map(m => `<i class="melcina-o" style="left:${m.x}%;top:${m.y}%"></i>`).join("");
+  // mraky: síť bodů přes celou mapu, každý mrak patří nejbližšímu místu; odkryté místo mraky rozfouká
+  const odkryto = id => id === "vesnice" || vse[REGIONS.findIndex(r => r.id === id)].zive;
+  const mista = [{ id: "vesnice", x: VS.x, y: VS.y }, ...REGIONS.map(r => ({ id: r.id, x: r.x, y: r.y }))];
+  p.odkryto = p.odkryto || ["vesnice"];
+  const nove = mista.filter(m => odkryto(m.id) && !p.odkryto.includes(m.id)).map(m => m.id);
+  let mraky = "", i = 0;
+  for (let y = 5; y <= 100; y += 15) for (let x = 4 + (y % 2) * 6; x <= 100; x += 13) {
+    i++;
+    const mx = x + (rnd(i) - 0.5) * 7, my = y + (rnd(i + 50) - 0.5) * 6;
+    const m = mista.reduce((a, b) => Math.hypot(b.x - mx, (b.y - my) * 0.69) < Math.hypot(a.x - mx, (a.y - my) * 0.69) ? b : a);
+    if (odkryto(m.id) && !nove.includes(m.id)) continue;
+    // u odkrytého místa nechat volno, ať mrak souseda nezakrývá ostrov
+    if (mista.some(o => odkryto(o.id) && !nove.includes(o.id) && Math.hypot(o.x - mx, (o.y - my) * 0.69) < 15)) continue;
+    const odchod = nove.includes(m.id) ? ` odchazi" style="--dx:${(mx - m.x) * 3}%;--dy:${(my - m.y) * 3}%;` : '" style="';
+    mraky += `<img class="mrak${odchod}left:${mx.toFixed(1)}%;top:${my.toFixed(1)}%;width:${(21 + rnd(i + 3) * 6).toFixed(1)}%;--t:${(rnd(i + 9) * 6).toFixed(1)}s" src="img/mapa/mlha.webp" alt="">`;
+  }
+  if (nove.length) { p.odkryto.push(...nove); uloz(); setTimeout(() => SND.level && SND.level(), 300); }
+  $("#more").innerHTML = vlnky + melciny + cesta + `<div class="mraky">${mraky}</div>` +
     misto("misto vesnice zivy", VS.x, VS.y, "vesnice", `<span class="jmeno">${esc(VS.name)}</span>`, "", 'data-misto="vesnice"') +
     misto("misto vez" + (finale ? " zivy" : " spici"), Z.x, Z.y, "vez", "", `--sed:${finale ? 0 : 0.5}`, 'data-misto="vez" title="' + esc(Z.name) + '"') +
     REGIONS.map((r, i) => {
       const k = vse[i], pr = postupKraje(p, r.id);
       const sed = k.zive ? 0.6 * (1 - pr) : 1;
-      return misto(`${k.zive ? "zivy" : "spici"}${k.zapec ? " zapec" : ""}${k.mistr ? " ost-mistr" : ""}`, r.x, r.y, r.id,
-        `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${!k.zive ? `<img class="mlha-o" src="img/mapa/mlha.webp" alt="">` : ""}${k.mistr ? '<span class="ost-krystal">💎</span>' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
+      return misto(`${k.zive ? "zivy" : "spici skryty"}${k.zapec ? " zapec" : ""}${k.mistr ? " ost-mistr" : ""}`, r.x, r.y, r.id,
+        `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${k.mistr ? '<span class="ost-krystal">💎</span>' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
         `--sed:${sed.toFixed(2)}`, `data-r="${r.id}"`);
     }).join("") +
     (finale ? `<img class="most" src="img/mapa/most.webp" alt="duhový most" style="left:${(R("ohen").x + Z.x) / 2}%;top:${(R("ohen").y + Z.y) / 2}%">` : "") +
