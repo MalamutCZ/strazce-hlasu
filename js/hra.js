@@ -197,14 +197,14 @@ OBR.mapa = () => {
     mraky += `<img class="mrak${odchod}left:${mx.toFixed(1)}%;top:${my.toFixed(1)}%;width:${(21 + rnd(i + 3) * 6).toFixed(1)}%;--t:${(rnd(i + 9) * 6).toFixed(1)}s" src="img/mapa/mlha.webp" alt="">`;
   }
   if (nove.length) { p.odkryto.push(...nove); uloz(); setTimeout(() => SND.level && SND.level(), 300); }
-  $("#more").innerHTML = vlnky + melciny + cesta + `<div class="mraky">${mraky}</div>` +
+  $("#more").innerHTML = vlnky + melciny + cesta + `<div class="mraky">${mraky}</div><img class="kompas" src="img/mapa/kompas.webp" alt="">` +
     misto("misto vesnice zivy", VS.x, VS.y, "vesnice", `<span class="jmeno">${esc(VS.name)}</span>`, "", 'data-misto="vesnice"') +
-    misto("misto vez" + (finale ? " zivy" : " spici"), Z.x, Z.y, "vez", "", `--sed:${finale ? 0 : 0.5}`, 'data-misto="vez" title="' + esc(Z.name) + '"') +
+    misto("misto vez" + (finale ? " zivy" : " spici"), Z.x, Z.y, "vez", finale ? "" : '<img class="bourka" src="img/mapa/bourka.webp" alt="">', `--sed:${finale ? 0 : 0.5}`, 'data-misto="vez" title="' + esc(Z.name) + '"') +
     REGIONS.map((r, i) => {
       const k = vse[i], pr = postupKraje(p, r.id);
       const sed = k.zive ? 0.6 * (1 - pr) : 1;
       return misto(`${k.zive ? "zivy" : "spici skryty"}${k.zapec ? " zapec" : ""}${k.mistr ? " ost-mistr" : ""}`, r.x, r.y, r.id,
-        `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${k.mistr ? '<span class="ost-krystal">💎</span>' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
+        `${k.zapec || k.castZapec ? `<img class="pecet${k.zapec ? "" : " mala"}" src="img/mapa/pecet.webp" alt="zapečetěno">` : ""}${k.mistr ? '<img class="ost-krystal" src="img/mapa/krystal.webp" alt="mistr">' : ""}<span class="jmeno">${esc(r.name)}</span><span class="hl">${k.ss.map(s => esc(s.label)).join(" · ")}</span>`,
         `--sed:${sed.toFixed(2)}`, `data-r="${r.id}"`);
     }).join("") +
     (finale ? `<img class="most" src="img/mapa/most.webp" alt="duhový most" style="left:${(R("ohen").x + Z.x) / 2}%;top:${(R("ohen").y + Z.y) / 2}%">` : "") +

@@ -145,6 +145,8 @@ label.chip input{width:auto}
 .mraky{position:absolute;inset:0;z-index:5;pointer-events:none}
 .mrak{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px #0b3a5a40);animation:mrakPluje 9s ease-in-out var(--t) infinite alternate}
 .ostrov.skryty{opacity:0;pointer-events:none}
+.ostrov .bourka{position:absolute;width:70%;top:-16%;left:15%;animation:houpe 3s ease-in-out infinite;filter:drop-shadow(0 4px 6px #0005)}
+.kompas{position:absolute;right:1.5%;bottom:2%;width:8%;z-index:6;pointer-events:none;filter:drop-shadow(0 4px 6px #0006)}
 .mrak.odchazi{animation:mrakOdchazi 2.6s ease-in forwards}
 @keyframes mrakPluje{to{transform:translate(-47%,-50%)}}
 @keyframes mrakOdchazi{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.4);opacity:0}}
@@ -157,7 +159,7 @@ label.chip input{width:auto}
 .ostrov .pecet{position:absolute;width:46%;left:27%;top:24%;filter:drop-shadow(0 3px 4px #0008)}
 .ostrov .pecet.mala{width:22%;left:auto;right:4%;top:4%}
 .ostrov .mlha-o{position:absolute;width:105%;left:-2%;top:30%;opacity:.55;pointer-events:none;animation:mlha 9s ease-in-out infinite alternate}
-.ostrov .ost-krystal{position:absolute;top:-8%;font-size:clamp(18px,2.4vw,30px);filter:drop-shadow(0 0 8px #9ff);animation:houpe 2.5s ease-in-out infinite}
+.ostrov .ost-krystal{position:absolute;top:-14%;width:24%;filter:drop-shadow(0 0 8px #9ff);animation:houpe 2.5s ease-in-out infinite}
 @keyframes mlha{to{transform:translateX(6%)}}
 .cesta{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .cesta path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -276,7 +278,7 @@ label.chip input{width:auto}
   .more{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px;padding:16px 6px}
   .ostrov{position:relative;left:auto!important;top:auto!important;transform:none;width:auto}
   .ostrov.skryty{opacity:1;pointer-events:auto}
-  .cesta,.figurka,.most,.ostrov.misto.vez,.vlnky,.melcina-o,.mraky{display:none}
+  .cesta,.figurka,.most,.ostrov.misto.vez,.vlnky,.melcina-o,.mraky,.kompas{display:none}
   .ostrov:hover{transform:scale(1.04)}
   .bublina{font-size:13px;max-width:60%}
   .sova-okno{flex-direction:column;align-items:stretch}.sova-okno .art{width:90px;margin-bottom:-30px;z-index:1}
