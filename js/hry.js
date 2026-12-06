@@ -260,7 +260,8 @@ function hraMusle(root, cfg, done) {
     const r = e.target.closest("[data-r]"); if (!r) return;
     if (r.dataset.r === "znovu") { ukaz(); return; }
     ok++; pripis(cfg.p, 2); SND.coin();
-    if (posledni) await Nahravac.uloz({ id: "n" + Date.now(), profil: cfg.p.id, slovo: slova[i], hlaska: cfg.id, cas: Date.now(), blob: posledni }).catch(() => {});
+    // nahrávku uložíme pro rodiče na pozadí – chyba ukládání nesmí zastavit hru
+    if (posledni) { try { Nahravky.uloz({ id: "n" + Date.now(), profil: cfg.p.id, slovo: slova[i], hlaska: cfg.id, cas: Date.now(), blob: posledni }).catch(() => {}); } catch (x) {} }
     i++; if (i >= slova.length) done({ ok, celkem: ok }); else ukaz();
   };
   if (!slova.length) { setTimeout(() => done({ ok: 0, celkem: 0 }), 10); return () => {}; }
