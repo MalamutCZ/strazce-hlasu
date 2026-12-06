@@ -5,8 +5,10 @@ const Hlas = {
   hlas: null,
   pripravit() {
     try {
-      const v = speechSynthesis.getVoices();
-      this.hlas = v.find(x => /^cs/i.test(x.lang) && /zuzana/i.test(x.name)) || v.find(x => /^cs/i.test(x.lang)) || null;
+      // nejpřirozenější dostupný český hlas: neuronové (Edge „Online (Natural)“), pak vylepšené/prémiové (Mac, iPad), pak ostatní
+      const cs = speechSynthesis.getVoices().filter(x => /^cs/i.test(x.lang));
+      const skore = x => (/natural|online|neural/i.test(x.name) ? 40 : 0) + (/premium|prémiov/i.test(x.name) ? 30 : 0) + (/enhanced|vylepš/i.test(x.name) ? 20 : 0) + (/zuzana|vlasta/i.test(x.name) ? 5 : 0) + (x.localService ? 0 : 2);
+      this.hlas = cs.sort((a, b) => skore(b) - skore(a))[0] || null;
     } catch (e) {}
   },
   rekni(text, rychlost) {
@@ -14,7 +16,7 @@ const Hlas = {
     try {
       if (!this.hlas) this.pripravit();
       const u = new SpeechSynthesisUtterance(proHlas(text));
-      u.lang = "cs-CZ"; u.rate = rychlost || 0.95; u.pitch = 1.1;
+      u.lang = "cs-CZ"; u.rate = rychlost || 0.95; u.pitch = 1.0; // zvýšená výška hlasu zní strojově
       if (this.hlas) u.voice = this.hlas;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     } catch (e) {}
