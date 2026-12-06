@@ -483,6 +483,7 @@ OBR.rodice = () => {
       <label>Jméno hrdiny<input id="rJm" value="${esc(p.jmeno)}" maxlength="16"></label>
       <label>Jméno draka<input id="rDr" value="${esc(p.drak)}" maxlength="14"></label>
       <label>Přísnost rozpoznávání slov<select id="rPr"><option value="mirna">mírná (doporučeno na začátek)</option><option value="stredni">střední</option><option value="prisna">přísná</option></select></label>
+      <label>Citlivost foukání (Dračí dech)<select id="rDech"><option value="vysoka">vysoká – stačí jemný fouk (doporučeno)</option><option value="stredni">střední</option><option value="nizka">nízká – hlučná místnost</option></select></label>
       <label class="chip"><input type="checkbox" id="rLim" ${p.limit ? "checked" : ""}> Denní limit 2 výpravy (doporučeno)</label>
       <div class="radek"><button class="btn" id="rUloz">Uložit</button><button class="btn ghost" id="rReset">Povolit ještě jednu výpravu dnes</button></div></div>
     <div class="panel"><h2>Dračí deník</h2><p class="mala">Úspěšnost = povedené pokusy / všechny pokusy. Úroveň se zvýší po 3 dnech s úspěšností aspoň 80 %.</p>
@@ -494,13 +495,13 @@ OBR.rodice = () => {
     <div class="panel"><h2>Profily</h2><div class="radek"><button class="btn" id="rProf">Přepnout hrdinu</button><button class="btn ghost" id="rNovy">＋ Nový hrdina</button><button class="btn ghost" id="rSmaz">Smazat tento profil</button></div>
       <p class="mala">Hra doplňuje logopedickou péči, nenahrazuje ji. Obsah cvičení je návrh, který schvaluje logoped.</p></div>
   </div></section>`;
-  $("#rPr").value = p.prisnost;
+  $("#rPr").value = p.prisnost; $("#rDech").value = p.citlivostDechu || "vysoka";
   $("#rExp").value = exportKod(p);
   $("#rZpet").onclick = () => { brana = false; obrazovka("vesnice"); };
   document.querySelectorAll("[data-stav]").forEach(s => s.onchange = () => { p.hlasky[s.dataset.stav] = s.value; uloz(); });
   document.querySelectorAll("[data-lvl]").forEach(s => s.onchange = () => { p.uroven[s.dataset.lvl] = +s.value; p.dobreDny[s.dataset.lvl] = []; uloz(); });
   document.querySelectorAll("[data-mistr]").forEach(b => b.onclick = () => { p.hlasky[b.dataset.mistr] = "mistr"; delete p.mistrKandidat[b.dataset.mistr]; uloz(); OBR.rodice(); });
-  $("#rUloz").onclick = e => { p.jmeno = $("#rJm").value.trim().slice(0, 16) || p.jmeno; p.drak = $("#rDr").value.trim().slice(0, 14); p.prisnost = $("#rPr").value; p.limit = $("#rLim").checked; uloz(); hud(); e.target.textContent = "Uloženo ✔"; };
+  $("#rUloz").onclick = e => { p.jmeno = $("#rJm").value.trim().slice(0, 16) || p.jmeno; p.drak = $("#rDr").value.trim().slice(0, 14); p.prisnost = $("#rPr").value; p.citlivostDechu = $("#rDech").value; p.limit = $("#rLim").checked; uloz(); hud(); e.target.textContent = "Uloženo ✔"; };
   $("#rReset").onclick = e => { const d = den(p); d.vypravy = Math.min(d.vypravy, 1); uloz(); e.target.textContent = "Hotovo ✔"; };
   $("#rKop").onclick = async e => { try { await navigator.clipboard.writeText($("#rExp").value); e.target.textContent = "Zkopírováno ✔"; } catch (x) { $("#rExp").select(); e.target.textContent = "Označeno – Ctrl+C"; } };
   $("#rImpOk").onclick = () => { try { const n = importKod($("#rImp").value); DB.aktivni = n.id; uloz(); $("#rImpMsg").textContent = "Načteno ✔"; hud(); } catch (x) { $("#rImpMsg").textContent = "Kód se nepodařilo přečíst."; } };

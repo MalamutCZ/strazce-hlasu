@@ -538,3 +538,8 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 /* velikost ve vesnici podle stádia */
 .vesnice-scena.ilustrace .drak-vesnice.st1{width:12%}.vesnice-scena.ilustrace .drak-vesnice.st2{width:17%}.vesnice-scena.ilustrace .drak-vesnice.st3{width:21%}
 .vesnice-scena.ilustrace .drak-vesnice.st4{width:25%}.vesnice-scena.ilustrace .drak-vesnice.st5{width:27%}.vesnice-scena.ilustrace .drak-vesnice.st6{width:29%}
+
+/* ukazatel síly foukání (pro dospělého) */
+.hladina{position:relative;width:min(320px,70vw);height:10px;margin:6px auto 0;border-radius:6px;background:#3a2a1a22;overflow:visible}
+.hladina i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:linear-gradient(90deg,#9be7ff,#2fd39a)}
+.hladina b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#8a3a1a;border-radius:2px}

@@ -12,7 +12,7 @@ function novyProfil(jmeno) {
   return {
     id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", postava: "", drak: "", skin: "zeleny",
     prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
-    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", limit: true, vytvoren: Date.now()
+    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, vytvoren: Date.now()
   };
 }
 let DB = { profily: [], aktivni: null, zvuk: true, hlasSovy: true };

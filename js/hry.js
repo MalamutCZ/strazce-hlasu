@@ -35,26 +35,36 @@ function hrdinaRadost(root, zpet) {
 }
 
 function hraDech(root, cfg, done) {
-  const opak = cfg.opak || 3, cil = cfg.cil || 3;
+  // opak = kolikrát se má foukat, cil = kolik sekund foukání (sčítá se, krátké fouky se počítají)
+  const opak = cfg.opak || 3, cil = cfg.cil || 2;
+  // citlivost: základ prahu nad hlukem místnosti a jeho meze (RMS signálu mikrofonu)
+  const CITL = { vysoka: [0.004, 0.006, 0.03], stredni: [0.01, 0.012, 0.05], nizka: [0.02, 0.025, 0.08] };
+  const [zaklad, min, max] = CITL[cfg.p.citlivostDechu] || CITL.vysoka;
   root.innerHTML = `<div class="hra dech">
     <div class="scena dech-scena"><div class="mlha" id="mlha"></div>${hrdinaPoza(cfg.p, "cela", "v-dechu")}<div class="art hrdina ${cfg.vejce ? "vejce" : ""}" id="dHero"></div><img class="vitr-obr" src="img/hry/vitr.webp" alt=""><div class="lucerna" id="luc"><img class="luc-zhasla" src="img/hry/lucerna.webp" alt=""><img class="luc-sviti" src="img/hry/lucerna-sviti.webp" alt="lucerna"></div></div>
     <div class="ukazatel"><i id="dBar"></i></div>
     <p class="velky" id="dTxt">Lehni si, ruce na bříško. Až budeš připravený, klepni na Start.</p>
-    <div class="radek"><button class="btn big" id="dStart">▶ Start</button><button class="btn ghost" id="dDrz" hidden>Drž, když fouká (bez mikrofonu)</button></div>
+    <div class="radek"><button class="btn big" id="dStart">▶ Start</button><button class="btn ghost" id="dDrz" hidden>Dospělý: drž, když dítě fouká</button></div>
+    <div class="hladina" id="dHlad" hidden title="Síla foukání (čárka = potřebná síla)"><i id="dLvl"></i><b id="dPrah"></b></div>
     <p class="mala" id="dInfo"></p></div>`;
   const hero = root.querySelector("#dHero");
   if (cfg.vejce) drawEgg(hero); else drawDragon(hero, cfg.p.skin);
-  let hotovo = 0, nas = 0, prah = 0.05, bezi = false, raf = 0, drzi = false, posl = performance.now();
-  const txt = root.querySelector("#dTxt"), bar = root.querySelector("#dBar");
+  let hotovo = 0, nas = 0, prah = min, bezi = false, raf = 0, drzi = false, posl = performance.now(), naposledy = -1, hladina = 0;
+  const txt = root.querySelector("#dTxt"), bar = root.querySelector("#dBar"), lvl = root.querySelector("#dLvl");
+  const MERITKO = max * 2; // šířka ukazatele síly
   const krok = t => {
-    const dt = (t - posl) / 1000; posl = t;
-    const fouka = drzi || Mic.hlasitost() > prah;
+    const dt = Math.min(0.1, (t - posl) / 1000); posl = t;
+    const h = Mic.hlasitost(); hladina = Math.max(h, hladina * 0.85); // vyhlazení, ať ukazatel neskáče
+    if (h > prah) naposledy = t;
+    // krátké přerušení (do 0,3 s) foukání nepřeruší
+    const fouka = drzi || (naposledy > 0 && t - naposledy < 300);
+    lvl.style.width = Math.min(100, hladina / MERITKO * 100) + "%";
     root.querySelector(".dech-scena").classList.toggle("fouka", fouka); hero.classList.toggle("fouka", fouka); hrdinaNastav(root, fouka ? "fouka" : "cela");
-    if (fouka) nas += dt; else nas = Math.max(0, nas - dt * 0.5);
+    if (fouka) nas += dt; // postup se neztrácí, když se dítě nadechne
     bar.style.width = Math.min(100, nas / cil * 100) + "%";
     root.querySelector("#mlha").style.opacity = String(1 - (hotovo + Math.min(1, nas / cil)) / opak);
     if (nas >= cil) {
-      hotovo++; nas = 0; SND.win(); jiskry(hero); root.querySelector("#luc").classList.add("sviti");
+      hotovo++; nas = 0; naposledy = -1; SND.win(); jiskry(hero); root.querySelector("#luc").classList.add("sviti");
       if (hotovo >= opak) { bezi = false; hero.classList.remove("fouka"); txt.textContent = cfg.vejce ? "Vejce praská!" : "Mlha je pryč! " + pochvala(); setTimeout(() => done({ ok: opak, celkem: opak }), 1400); return; }
       if (cfg.vejce) drawEgg(hero, true);
       txt.textContent = `Výborně! Nádech do bříška… a ještě jednou foukej. (${hotovo + 1}/${opak})`;
@@ -65,17 +75,21 @@ function hraDech(root, cfg, done) {
     root.querySelector("#dStart").hidden = true; txt.textContent = "Chvilku ticho, poslouchám…";
     const ok = await Mic.zapni();
     if (ok) {
-      let s = 0; for (let i = 0; i < 12; i++) { s = Math.max(s, Mic.hlasitost()); await cekej(70); }
-      prah = Math.min(0.12, Math.max(0.035, s * 3));
+      // hluk místnosti: průměr měření, ne nejvyšší špička (jedno ťuknutí nezvedne práh)
+      const m = []; for (let i = 0; i < 14; i++) { m.push(Mic.hlasitost()); await cekej(60); }
+      m.sort((a, b) => a - b); const hluk = m[Math.floor(m.length * 0.75)];
+      prah = Math.min(max, Math.max(min, hluk * 1.5 + zaklad));
+      root.querySelector("#dHlad").hidden = false;
+      root.querySelector("#dPrah").style.left = Math.min(100, prah / MERITKO * 100) + "%";
     } else {
       root.querySelector("#dInfo").textContent = "Mikrofon není povolený – dospělý drží tlačítko, když dítě fouká.";
-      root.querySelector("#dDrz").hidden = false;
     }
+    root.querySelector("#dDrz").hidden = false;
     txt.textContent = `Nádech do bříška… a foukej jako drak! (1/${opak})`;
     bezi = true; posl = performance.now(); raf = requestAnimationFrame(krok);
   };
   const drz = root.querySelector("#dDrz");
-  drz.onpointerdown = () => { drzi = true; }; drz.onpointerup = drz.onpointerleave = () => { drzi = false; };
+  drz.onpointerdown = () => { drzi = true; }; drz.onpointerup = drz.onpointerleave = drz.onpointercancel = () => { drzi = false; };
   return () => { bezi = false; cancelAnimationFrame(raf); Mic.vypni(); };
 }
 
