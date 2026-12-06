@@ -194,7 +194,7 @@ label.chip input{width:auto}
 .hlaska.uci{border-color:var(--teal)}.hlaska.mistr{background:#fff6c9;border-color:var(--gold)}.hlaska.zapec{opacity:.6}
 .hvezdy{display:flex;gap:4px}
 .hvezdy i{width:22px;height:22px;background:#d9ccb0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.hvezdy i.plna{background:var(--gold)}.hvezdy i.ted{background:#5ef2c0}
+/* hvězdy úrovně: obrázky níže */
 
 /* minihry – společné */
 .hra{display:grid;gap:14px;justify-items:center;text-align:center}
@@ -386,3 +386,18 @@ label.chip input{width:auto}
 /* cedulka se jménem pod ostrovem a postavou */
 .pl-popis .jmeno{background:url(../img/ui/cedulka.webp) center/100% 100% no-repeat;border:0;border-radius:0;color:#3a2410;text-shadow:0 1px 0 #f3c98a;
   padding:1.55em 1.7em .5em;min-width:9em;line-height:1.1;text-align:center;filter:drop-shadow(0 4px 4px #0004)}
+
+/* ikony z ilustrací */
+.ik{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em;background:center/contain no-repeat;font-style:normal}
+.ik-mikrofon{background-image:url(../img/ui/ik-mikrofon.webp)}.ik-nahrava{background-image:url(../img/ui/ik-nahrava.webp)}
+.ik-domov{background-image:url(../img/ui/ik-domov.webp)}.ik-zrcatko{background-image:url(../img/ui/ik-zrcatko.webp)}
+.ik-fajfka{background-image:url(../img/ui/ik-fajfka.webp);width:1em;height:1em}.ik-zamek{background-image:url(../img/ui/ik-zamek.webp)}
+.ik-dalekohled{background-image:url(../img/ui/ik-dalekohled.webp)}
+.gem,.plamen{clip-path:none;background:center/contain no-repeat;width:24px;height:24px}
+.gem{background-image:url(../img/ui/ik-smaragd.webp)}.plamen{background-image:url(../img/ui/ik-plamen.webp)}
+.hvezdy i{clip-path:none;width:26px;height:26px;background:url(../img/ui/ik-hvezda-prazdna.webp) center/contain no-repeat}
+.hvezdy i.plna{background-image:url(../img/ui/ik-hvezda.webp)}
+.hvezdy i.ted{background-image:url(../img/ui/ik-hvezda.webp);filter:hue-rotate(100deg) saturate(1.4) drop-shadow(0 0 5px #5ef2c0);animation:houpe 1.6s ease-in-out infinite}
+/* horní lišta: dřevěný trám s lístky a zlatou linkou */
+.hud{border-width:12px 40px 14px;border-image:url(../img/ui/lista.webp) 20 90 25 fill / 12px 40px 14px stretch;padding:0 4px}
+.hvezdy i,.hvezdy i.plna,.hvezdy i.ted{background-color:transparent}

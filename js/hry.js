@@ -82,7 +82,7 @@ function hraDech(root, cfg, done) {
 function hraZrcadlo(root, cfg, done) {
   const cviky = nahodne(ZRCADLO, cfg.pocet || 4);
   root.innerHTML = `<div class="hra zrcadlo">
-    <div class="ram"><video id="zVid" playsinline muted></video><div class="bez-kamery" id="zBez">Vezmi si opravdové zrcátko 🪞</div></div>
+    <div class="ram"><video id="zVid" playsinline muted></video><div class="bez-kamery" id="zBez"><i class="ik ik-zrcatko"></i> Vezmi si opravdové zrcátko</div></div>
     <div class="cvik"><div class="ico" id="zIco"></div><p class="velky" id="zTxt"></p><div class="odpocet" id="zOdp"></div>
     <button class="btn big" id="zGo">▶ Začít</button></div></div>`;
   const vid = root.querySelector("#zVid");
@@ -94,7 +94,7 @@ function hraZrcadlo(root, cfg, done) {
     let s = cviky[i].s; const o = root.querySelector("#zOdp");
     o.textContent = s; SND.click();
     tm = setInterval(() => {
-      s--; o.textContent = s > 0 ? s : "✔";
+      s--; if (s > 0) o.textContent = s; else o.innerHTML = '<i class="ik ik-fajfka"></i>';
       if (s > 0) SND.beep(500, 0.05); else {
         clearInterval(tm); SND.coin(); jiskry(o, 8); i++;
         if (i >= cviky.length) setTimeout(() => done({ ok: cviky.length, celkem: cviky.length }), 900);
@@ -118,7 +118,7 @@ function hraKarty(root, cfg, done) {
       : `<div class="krystal-scena"><div class="krystal" id="kKr"><i id="kFill"></i><span>${esc(SOUND[cfg.id].label)}</span></div>${hrdinaPoza(cfg.p, "mluvi", "u-krystalu")}<div class="art hrdina maly" id="kHero"></div></div>`}
     <p class="tip">🦉 ${esc(cfg.tip || SOUND[cfg.id].tip)}</p>
     <div class="karta" id="kKarta"><span class="w" id="kW"></span><span class="tecky" id="kT"></span></div>
-    <div class="radek"><button class="btn ghost" id="kPosl">🔊 Poslechni</button><button class="btn ghost" id="kNahr">🎙 Nahraj se</button></div>
+    <div class="radek"><button class="btn ghost" id="kPosl">🔊 Poslechni</button><button class="btn ghost" id="kNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button></div>
     ${rodicTlacitka()}</div>`;
   drawDragon(root.querySelector("#kHero"), cfg.p.skin);
   if (souboj) drawMon(root.querySelector("#kMon"), mon);
@@ -141,8 +141,8 @@ function hraKarty(root, cfg, done) {
   };
   root.querySelector("#kPosl").onclick = () => items[i] && Hlas.rekni(items[i][0], 0.7);
   root.querySelector("#kNahr").onclick = async e => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = "🔴 Nahrávám…";
-    const blob = await Nahravac.nahraj(3000); b.textContent = "🎙 Nahraj se"; b.disabled = false;
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<i class="ik ik-nahrava"></i> Nahrávám…';
+    const blob = await Nahravac.nahraj(3000); b.innerHTML = '<i class="ik ik-mikrofon"></i> Nahraj se'; b.disabled = false;
     if (blob) Nahravac.pust(blob);
   };
   let konec = false;
@@ -154,7 +154,7 @@ function hraKarty(root, cfg, done) {
     if (n >= items[i][1]) { i++; n = 0; }
     if (i >= items.length) {
       konec = true; Hlas.rekni(pochvala());
-      root.querySelector("#kT").innerHTML = ""; root.querySelector("#kW").textContent = "✔";
+      root.querySelector("#kT").innerHTML = ""; root.querySelector("#kW").innerHTML = '<i class="ik ik-fajfka"></i>';
       if (!souboj) root.querySelector("#kFill").style.height = "100%"; srdce();
       if (souboj) { root.querySelector("#kFoe").classList.add("pryc"); cfg.p.chyceno[mon] = (cfg.p.chyceno[mon] || 0) + 1; uloz(); }
       else root.querySelector("#kKr").classList.add("plny");
@@ -175,7 +175,7 @@ function hraSlova(root, cfg, done) {
   root.innerHTML = `<div class="hra slova">
     <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="obrazek" id="sObr"></div></div>
     <p class="velky" id="sTxt"></p>
-    <div class="radek"><button class="btn ghost" id="sPosl">🔊 Poslechni</button><button class="btn big mikro" id="sMic">🎤 Řekni to</button></div>
+    <div class="radek"><button class="btn ghost" id="sPosl">🔊 Poslechni</button><button class="btn big mikro" id="sMic"><i class="ik ik-mikrofon"></i> Řekni to</button></div>
     <p class="mala" id="sSlysel"></p>
     ${rodicTlacitka(Rec.umi)}</div>`;
   const ukaz = () => {
@@ -197,9 +197,9 @@ function hraSlova(root, cfg, done) {
   root.querySelector("#sPosl").onclick = () => Hlas.rekni(ukoly[i].t, 0.75);
   root.querySelector("#sMic").onclick = async e => {
     const b = e.currentTarget; if (!Rec.umi) { root.querySelector("#sSlysel").textContent = "Tento prohlížeč neumí rozpoznávat řeč – potvrzuje dospělý."; return; }
-    b.disabled = true; b.classList.add("posloucham"); b.textContent = "👂 Poslouchám…";
+    b.disabled = true; b.classList.add("posloucham"); b.innerHTML = '<i class="ik ik-nahrava"></i> Poslouchám…';
     const r = await Rec.poslouchej(vety ? 7000 : 5000);
-    b.disabled = false; b.classList.remove("posloucham"); b.textContent = "🎤 Řekni to";
+    b.disabled = false; b.classList.remove("posloucham"); b.innerHTML = '<i class="ik ik-mikrofon"></i> Řekni to';
     const u = ukoly[i], sl = r.slysel || [];
     root.querySelector("#sSlysel").textContent = sl.length ? "Slyšela jsem: " + sl.slice(0, 3).join(" / ") : (r.chyba === "not-allowed" ? "Mikrofon není povolený." : "Nic jsem neslyšela.");
     let v;
@@ -224,13 +224,13 @@ function hraMusle(root, cfg, done) {
   let i = 0, posledni = null, ok = 0;
   root.innerHTML = `<div class="hra musle">
     <div class="slova-scena">${hrdinaPoza(cfg.p, "mluvi")}<div class="musle-ico">🐚</div></div><p class="velky" id="mTxt"></p>
-    <div class="radek"><button class="btn ghost" id="mVzor">🔊 Vzor</button><button class="btn big" id="mNahr">🎙 Nahraj se</button><button class="btn ghost" id="mPust" disabled>▶ Poslechni sebe</button></div>
+    <div class="radek"><button class="btn ghost" id="mVzor">🔊 Vzor</button><button class="btn big" id="mNahr"><i class="ik ik-mikrofon"></i> Nahraj se</button><button class="btn ghost" id="mPust" disabled>▶ Poslechni sebe</button></div>
     ${rodicTlacitka()}</div>`;
   const ukaz = () => { root.querySelector("#mTxt").textContent = `Řekni do mušle: ${slova[i]}`; root.querySelector("#mPust").disabled = true; posledni = null; Hlas.rekni("Řekni do mušle: " + slova[i], 0.85); };
   root.querySelector("#mVzor").onclick = () => Hlas.rekni(slova[i], 0.7);
   root.querySelector("#mNahr").onclick = async e => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = "🔴 Nahrávám…";
-    posledni = await Nahravac.nahraj(3500); b.disabled = false; b.textContent = "🎙 Nahraj se";
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<i class="ik ik-nahrava"></i> Nahrávám…';
+    posledni = await Nahravac.nahraj(3500); b.disabled = false; b.innerHTML = '<i class="ik ik-mikrofon"></i> Nahraj se';
     if (posledni) { root.querySelector("#mPust").disabled = false; await cekej(200); Hlas.rekni(slova[i], 0.7); await cekej(1300); Nahravac.pust(posledni); }
     else root.querySelector("#mTxt").textContent = "Mikrofon není povolený.";
   };

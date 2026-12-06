@@ -92,7 +92,7 @@ OBR.novy = () => {
 OBR.postava = (arg = {}) => {
   const p = profil();
   let cur = Math.max(0, POSTAVY.findIndex(x => x.id === p.postava));
-  V().innerHTML = `<section><div class="lista">${arg.zmena ? '<button class="btn ghost" id="poZpet">← Vesnice</button>' : ""}<h1>${arg.zmena ? "Změna postavy" : "Kdo jsi, hrdino?"}</h1></div>
+  V().innerHTML = `<section><div class="lista">${arg.zmena ? '<button class="btn ghost" id="poZpet"><i class="ik ik-domov"></i> Vesnice</button>' : ""}<h1>${arg.zmena ? "Změna postavy" : "Kdo jsi, hrdino?"}</h1></div>
     <div class="plavba vyber-postavy" id="poVyber" tabindex="0" aria-label="Postavy – listuj šipkami nebo tahem">
       ${POSTAVY.map((x, i) => `<button class="pl-ostrov po-postava" data-i="${i}"><img class="pl-img" src="img/postavy/${x.id}-cela.webp" alt="${esc(x.n)}" draggable="false"></button>`).join("")}
       <button class="pl-sip vlevo" id="poVlevo" aria-label="Předchozí postava">‹</button><button class="pl-sip vpravo" id="poVpravo" aria-label="Další postava">›</button>
@@ -211,7 +211,7 @@ function detailKraje(p, r) {
   const ss = SOUNDS.filter(s => s.region === r.id), spi = p.limit && den(p).vypravy >= 2;
   return `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
     const st = stav(p, s.id), lv = uroven(p, s.id);
-    const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: "Zapečetěno logopedem 🔒" }[st];
+    const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
     return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
       ${st === "uci" ? `<div class="hvezdy">${[1, 2, 3, 4, 5].map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
       <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
@@ -236,7 +236,7 @@ OBR.mapa = () => {
   const tady = zast.findIndex(z => z.k && z.k.zive && !z.k.mistr);
   let cur = nove.length ? zast.findIndex(z => z.id === nove[0]) : (p.mapaIdx != null ? p.mapaIdx : (tady > 0 ? tady : 0));
   cur = Math.max(0, Math.min(zast.length - 1, cur));
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mCela" aria-label="Celá mapa">🗺️<span class="kratke"> Celá mapa</span></button></div>
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mCela" aria-label="Celá mapa">🗺️<span class="kratke"> Celá mapa</span></button></div>
     <div class="plavba" id="plavba" tabindex="0" aria-label="Ostrovy – listuj šipkami nebo tahem">
       <div class="pl-cesta"></div>
       ${zast.map((z, i) => {
@@ -304,7 +304,7 @@ OBR.mapa = () => {
 /* mapa – celé souostroví najednou */
 OBR.mapaCela = () => {
   const p = profil();
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet">← Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mList">Listovat ›</button></div>
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="mZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Říše Ozvěna</h1><button class="btn ghost" id="mList">Listovat ›</button></div>
     <div class="more" id="more"></div><div class="panel" id="mDetail" hidden></div></section>`;
   const vse = REGIONS.map(r => stavKraje(p, r)), finale = vse.every(k => k.mistr || k.zapec);
   // cesta: vesnice → 1…11 hadem, otočky po okrajích mapy (souřadnice v % → viewBox 160×110)
@@ -426,7 +426,7 @@ OBR.vyprava = async arg => {
 /* sbírka tvorů */
 OBR.sbirka = () => {
   const p = profil();
-  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet">← Vesnice</button><h1>Kniha tvorů</h1></div>
+  V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="sbZpet"><i class="ik ik-domov"></i> Vesnice</button><h1>Kniha tvorů</h1></div>
     <div class="sbirka">${Object.keys(MONS).map(k => `<div class="tvor ${p.chyceno[k] ? "" : "ne"}"><div class="art" data-m="${k}"></div><b>${p.chyceno[k] ? esc(MONS[k].n) : "???"}</b><small>${p.chyceno[k] ? "chycen " + p.chyceno[k] + "×" : "ještě nepotkán"}</small></div>`).join("")}</div></section>`;
   document.querySelectorAll(".tvor .art").forEach(a => drawMon(a, a.dataset.m, 0, !p.chyceno[a.dataset.m]));
   $("#sbZpet").onclick = () => obrazovka("vesnice");
