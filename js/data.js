@@ -16,7 +16,7 @@ const REGIONS = [
   { id: "ohen", name: "Ohnivý vrchol", kind: "fire", top: "#ff6a3d", side: "#4a0f0a", x: 86, y: 18 }
 ];
 // Kraje, které už mají ilustrované pozadí výpravy (img/kraje/<id>.webp); ostatní používají kreslenou arénu
-const KRAJ_POZADI = ["bazina", "vitr", "mekky", "pisky", "pristav"];
+const KRAJ_POZADI = ["ozveny", "bazina", "kovarna", "lava", "vitr", "jeskyne", "mekky", "pisky", "pristav", "hrom", "ohen"];
 
 // Hlavní postavy, ze kterých si hráč vybírá (obrázky img/postavy/<id>-portret.webp a <id>-cela.webp)
 const POSTAVY = [
