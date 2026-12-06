@@ -106,7 +106,7 @@ const ZRCADLO = [
 const SCENES = {
   prolog: [
     "Haló? Slyšíš mě? Konečně někdo, komu Mlčoun nevzal hlas!",
-    "Jsem sova Ozvěnka. Zlý Mlčoun ukradl naší říši hlásky a zavřel je do krystalů. Svět zešedl a nikdo neumí pořádně mluvit.",
+    "Jsem sova Ozvěnka. Smutný stín Mlčoun ukradl naší říši hlásky a zavřel je do krystalů. Svět zešedl a nikdo neumí pořádně mluvit.",
     "Ale ty, {hrdina}, máš hlas, který Mlčoun neumlčel. Proto tě potřebujeme!",
     "Podívej – v hnízdě je dračí vejce. Vylíhne se jen z teplého dechu.",
     "Lehni si, ruce na bříško a foukej jako drak!",

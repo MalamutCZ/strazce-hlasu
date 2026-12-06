@@ -31,6 +31,12 @@ $("#bProfil").onclick = () => obrazovka("profily");
 // klik na portrét: z vesnice jde na výběr postavy, odjinud domů do vesnice
 $("#hudArtBtn").onclick = () => obrazovka(document.body.dataset.obr === "vesnice" ? "postava" : "vesnice", { zmena: true });
 
+/* ---------- Mlčounova věž: detail na mapě ---------- */
+function detailVeze(finale) {
+  return `<div class="vez-detail"><img class="mlcoun" src="img/mlcoun/${finale ? "smutny" : "krystal"}.webp" alt="Mlčoun">
+    <div><h2>${esc(MAPA_MISTA.vez.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun sedí ve věži sám a smutný. Tvůj hlas ho může vysvobodit." : "Tady Mlčoun schovává krystaly s hláskami. Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p></div></div>`;
+}
+
 /* ---------- sova: dialogové okno ---------- */
 function sova(text, tlacitka, poza = "mluvi") {
   return new Promise(ok => {
@@ -283,7 +289,7 @@ OBR.mapa = () => {
     $("#plHl").textContent = z.k ? (z.k.zive ? z.k.ss.map(s => s.label).join(" · ") : "Ostrov je zatím v mlze") : z.typ === "vesnice" ? "Domov sovy Ozvěnky" : (finale ? "Duhový most je postavený!" : "Cíl cesty");
     $("#mDetail").innerHTML = z.typ === "kraj" ? (z.k.zive ? detailKraje(p, z.r) : `<h2>${esc(z.name)}</h2><p>Ostrov je zatím schovaný v mlze. Probudí se, až ho dospělý odemkne v části pro rodiče.</p>`)
       : z.typ === "vesnice" ? `<h2>${esc(z.name)}</h2><p>Tady všechno začíná. Sova Ozvěnka tu čeká na hrdinu.</p><button class="btn" id="plDomu">Jít do vesnice</button>`
-      : `<h2>${esc(z.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun čeká na hrdinu." : "Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p>`;
+      : detailVeze(finale);
     if (zvuk) SND.click();
   };
   ukaz(cur);
@@ -359,7 +365,7 @@ OBR.mapaCela = () => {
   $("#mList").onclick = () => { SND.click(); obrazovka("mapa"); };
   $("#more").onclick = e => {
     const m = e.target.closest("[data-misto]");
-    if (m) { SND.click(); if (m.dataset.misto === "vesnice") return obrazovka("vesnice"); $("#mDetail").hidden = false; $("#mDetail").innerHTML = `<h2>${esc(MAPA_MISTA.vez.name)}</h2><p>${finale ? "Duhový most je postavený! Mlčoun čeká na hrdinu." : "Až probudíš všechny ostrovy, vyroste k věži duhový most."}</p>`; return; }
+    if (m) { SND.click(); if (m.dataset.misto === "vesnice") return obrazovka("vesnice"); $("#mDetail").hidden = false; $("#mDetail").innerHTML = detailVeze(finale); return; }
     const b = e.target.closest("[data-r]"); if (!b) return; SND.click();
     $("#mDetail").hidden = false; $("#mDetail").innerHTML = detailKraje(p, REGIONS.find(x => x.id === b.dataset.r));
     $("#mDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });

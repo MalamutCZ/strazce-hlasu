@@ -465,3 +465,7 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .sova-okno .art{width:clamp(120px,18vw,200px)}
 .vesnice-scena.ilustrace .sova-strom:has(.sova-spi){width:16%;top:6%;left:8%}
 @media (prefers-reduced-motion:reduce){.sova-obr{animation:none}}
+
+/* Mlčoun */
+.vez-detail{display:flex;gap:14px;align-items:center;text-align:left}
+.vez-detail .mlcoun{width:clamp(80px,14vw,130px);height:auto;flex:none;filter:drop-shadow(0 4px 6px #0003);animation:sovaDech 3.6s ease-in-out infinite;transform-origin:50% 95%}
