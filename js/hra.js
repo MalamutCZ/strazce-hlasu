@@ -219,9 +219,9 @@ function detailKraje(p, r) {
   const ss = SOUNDS.filter(s => s.region === r.id), spi = p.limit && den(p).vypravy >= 2;
   return `<h2>${esc(r.name)}</h2><div class="hlasky">${ss.map(s => {
     const st = stav(p, s.id), lv = uroven(p, s.id);
-    const popis = { uci: "Učí se – úroveň " + lv + " z 5", mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
+    const popis = { uci: "Učí se – úroveň " + lv + " z " + s.levels.length, mistr: "Mistr ✨", spi: maObsah(s.id) ? "Spí – odemkne dospělý" : "Spí – ostrov se připravuje", zapec: 'Zapečetěno logopedem <i class="ik ik-zamek"></i>' }[st];
     return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
-      ${st === "uci" ? `<div class="hvezdy">${[1, 2, 3, 4, 5].map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
+      ${st === "uci" ? `<div class="hvezdy">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
       <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
   }).join("")}</div>`;
 }
@@ -477,7 +477,7 @@ OBR.rodice = () => {
     <div class="panel"><h2>Hlásky</h2><p class="mala">Nastavte podle logopeda. Zapečetěné hlásky se nepoužijí ani ve slovech. Ostrovy bez obsahu se připravují.</p>
       <table class="tab"><thead><tr><th>Hláska</th><th>Stav</th><th>Úroveň</th><th></th></tr></thead><tbody>${SOUNDS.map(s => `<tr><td><b>${esc(s.label)}</b> <small>${esc(s.name)}</small></td>
       <td><select data-stav="${s.id}">${Object.keys(stavy).filter(k => maObsah(s.id) || k === "spi" || k === "zapec").map(k => `<option value="${k}" ${stav(p, s.id) === k ? "selected" : ""}>${stavy[k]}</option>`).join("")}</select></td>
-      <td>${maObsah(s.id) ? `<select data-lvl="${s.id}">${[1, 2, 3, 4, 5].map(l => `<option ${uroven(p, s.id) === l ? "selected" : ""}>${l}</option>`).join("")}</select>` : "–"}</td>
+      <td>${maObsah(s.id) ? `<select data-lvl="${s.id}">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(l => `<option ${uroven(p, s.id) === l ? "selected" : ""}>${l}</option>`).join("")}</select>` : "–"}</td>
       <td>${p.mistrKandidat[s.id] ? `<button class="btn mini gold" data-mistr="${s.id}">Potvrdit Mistra</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
     <div class="panel"><h2>Hrdina a pravidla</h2>
       <label>Jméno hrdiny<input id="rJm" value="${esc(p.jmeno)}" maxlength="16"></label>

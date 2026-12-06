@@ -42,7 +42,7 @@ function zapisVysledek(p, id, lvl, ok, celkem) {
     if (!dd.includes(dnes())) dd.push(dnes());
     if (dd.length >= 3) {
       p.dobreDny[id] = [];
-      if (lvl < 5) { p.uroven[id] = lvl + 1; zprava.push({ typ: "uroven", id, lvl: lvl + 1 }); }
+      if (lvl < SOUND[id].levels.length) { p.uroven[id] = lvl + 1; zprava.push({ typ: "uroven", id, lvl: lvl + 1 }); }
       else { p.mistrKandidat[id] = true; zprava.push({ typ: "mistr", id }); }
     }
   }

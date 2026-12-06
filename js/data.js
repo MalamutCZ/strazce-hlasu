@@ -103,7 +103,10 @@ const SOUNDS = [
     id: "VOK", label: "A E I O U", name: "Samohlásky", region: "ozveny", monster: "zelik",
     tip: "A – pusa dokořán jako zívající lev. I – velký úsměv. O – kolečko. U – pusinka.",
     levels: [
-      { name: "Samohlásky", game: "krystal", items: [["A", 2], ["E", 2], ["I", 2], ["O", 2], ["U", 2]], tip: "Ukaž pusou tvar: A dokořán, E malý úsměv, I velký úsměv, O kolečko, U pusinka." },
+      // 15 samohlásek po jedné, promíchaně (každá 3×)
+      { name: "Samohlásky", game: "krystal", items: [["A", 1], ["O", 1], ["I", 1], ["U", 1], ["E", 1], ["O", 1], ["A", 1], ["U", 1], ["I", 1], ["E", 1], ["U", 1], ["A", 1], ["E", 1], ["I", 1], ["O", 1]], tip: "Ukaž pusou tvar: A dokořán, E malý úsměv, I velký úsměv, O kolečko, U pusinka." },
+      // 15 dvojic samohlásek (každá samohláska 6×, žádná dvojice se neopakuje)
+      { name: "Dvojice", game: "souboj", items: [["A-E", 1], ["O-U", 1], ["I-A", 1], ["E-O", 1], ["U-I", 1], ["A-O", 1], ["E-I", 1], ["O-A", 1], ["U-E", 1], ["I-O", 1], ["A-U", 1], ["E-U", 1], ["O-I", 1], ["U-A", 1], ["I-E", 1]], tip: "Dvě hlásky za sebou a mezi nimi pusa změní tvar: A dokořán – E úsměv." },
       { name: "Řady", game: "souboj", items: [["A-E-I-O-U", 2], ["AU", 2], ["OU", 2], ["Á-A", 2], ["Ú-U", 2]], tip: "Dlouhou hlásku tahej jako vláček: ÚÚÚ. Krátká je jen ťuk." },
       { name: "Slova", game: "slova", words: [["auto", "🚗"], ["oko", "👁️"], ["okno", "🪟"], ["opice", "🐒"], ["ovce", "🐑"], ["ucho", "👂"], ["ananas", "🍍"], ["iglú", "🛖"]] },
       { name: "Dlouhé hlásky", game: "slova", words: [["dům", "🏠"], ["kůň", "🐴"], ["houba", "🍄"], ["moucha", "🪰"], ["autobus", "🚌"], ["dým", "💨"]] },
