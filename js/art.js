@@ -133,12 +133,9 @@ function drawShield(el) {
   <path d="M28 28 L60 19 L92 28 C92 72 82 98 60 114 C38 98 28 72 28 28 Z" fill="#e9c46a" stroke-width="3"/></g>
   <path d="M60 40 C74 52 78 66 70 76 C80 74 84 66 84 62 C90 76 82 92 66 96 L54 96 C38 92 30 76 36 62 C36 66 40 74 50 76 C42 66 46 52 60 40 Z" fill="#e5483b" stroke="#5a3a12" stroke-width="3"/></svg>`);
 }
+// srdíčko tvora v souboji: prázdné + plné ořezané podle zbývajícího zdraví (0–1)
 function heartSVG(fill) {
-  const id = "h" + (++UID);
-  return `<svg viewBox="0 0 32 30" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><rect width="${32 * fill}" height="30"/></clipPath></defs>
-  <path d="M16 28 C4 19 2 12 2 8.5 C2 4.5 5.2 2 8.6 2 C12 2 14.4 4 16 6.6 C17.6 4 20 2 23.4 2 C26.8 2 30 4.5 30 8.5 C30 12 28 19 16 28 Z" fill="#3a2230" stroke="#2a1018" stroke-width="2.5"/>
-  <path clip-path="url(#${id})" d="M16 28 C4 19 2 12 2 8.5 C2 4.5 5.2 2 8.6 2 C12 2 14.4 4 16 6.6 C17.6 4 20 2 23.4 2 C26.8 2 30 4.5 30 8.5 C30 12 28 19 16 28 Z" fill="#ff4b5c" stroke="#2a1018" stroke-width="2.5"/>
-  <ellipse cx="9" cy="8" rx="3" ry="2" fill="#fff" opacity=".6"/></svg>`;
+  return `<span class="srd"><img src="img/hry/srdce-prazdne.webp" alt=""><img class="pl" src="img/hry/srdce.webp" alt="" style="clip-path:inset(0 ${Math.round((1 - fill) * 100)}% 0 0)"></span>`;
 }
 
 /* ---------- mapa světa ---------- */

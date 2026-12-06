@@ -488,3 +488,31 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 /* malovaní tvorové */
 .tvor-obr{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
 .art.sil .tvor-obr{filter:brightness(0);opacity:.25}
+
+/* rekvizity miniher – malované obrázky */
+.lucerna{border:none;background:none;width:clamp(60px,8vw,96px);height:auto;aspect-ratio:286/420;box-shadow:none}
+.lucerna img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s}
+.lucerna .luc-sviti{opacity:0}
+.lucerna.sviti{background:none;box-shadow:none}.lucerna.sviti .luc-sviti{opacity:1}.lucerna.sviti .luc-zhasla{opacity:0}
+.vitr-obr{position:absolute;left:38%;top:30%;width:clamp(90px,14vw,170px);opacity:0;z-index:3;pointer-events:none;transition:opacity .3s}
+.dech-scena.fouka .vitr-obr{opacity:.95;animation:vitrLet 1s linear infinite}
+@keyframes vitrLet{from{transform:translateX(-20px)}to{transform:translateX(30px)}}
+.ram{border:none;box-shadow:none;background:none;border-radius:0;aspect-ratio:470/640;overflow:visible}
+.ram video,.ram .bez-kamery{position:absolute;left:19%;top:19%;width:62%;height:65%;border-radius:50%;overflow:hidden}
+.ram .ram-obr{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.krystal{clip-path:none;background:none;box-shadow:none;width:clamp(110px,15vw,150px);height:auto;aspect-ratio:418/720}
+.krystal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.krystal .kr-zije{clip-path:inset(100% 0 0 0);filter:sepia(1) hue-rotate(125deg) saturate(3.5) brightness(1.25) drop-shadow(0 0 10px #7ff3e0);transition:clip-path .5s}
+.krystal .kr-ulomky{inset:-40%;width:180%;height:180%;opacity:0;transform:scale(.4);pointer-events:none}
+.krystal.plny .kr-ulomky{animation:ulomky 1s ease-out 2}
+@keyframes ulomky{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.krystal span{z-index:2;align-self:center;margin-top:10%}
+.srdce .srd{position:relative;display:block;width:clamp(18px,2.4vw,26px);aspect-ratio:96/79}
+.srdce .srd img{position:absolute;inset:0;width:100%;height:100%}
+.koule{background:url(../img/hry/kouzlo.webp) center/contain no-repeat;box-shadow:none;width:46px;height:46px;border-radius:0}
+.karta{background:none;border:28px solid transparent;border-image:url(../img/hry/karta.webp) 70 fill / 28px stretch;box-shadow:0 6px 10px #3a2a1a30;border-radius:0;padding:6px 22px}
+.musle-ico img{width:clamp(110px,17vw,170px);height:auto;display:block}
+.krystal span{font-size:clamp(20px,2.6vw,30px);line-height:1.05;text-align:center;padding:0 14%;word-spacing:-2px}
+.krystal span.dlouhy{white-space:nowrap;font-size:clamp(14px,1.7vw,19px);padding:0;word-spacing:-3px}
+.vitr-obr{left:52%;top:36%}
+.lucerna{width:clamp(70px,10vw,120px)}
