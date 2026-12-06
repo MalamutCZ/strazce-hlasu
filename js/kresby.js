@@ -21,6 +21,7 @@ const TVOROVE_KRAJE = {
   jeskyne: { mrazik: "Mrazík", kapka: "Kapka", krapnik: "Krápník", krystalek: "Krystalek", kuk: "Kuk", gogo: "Gogo", kaminek: "Kamínek", kukla: "Kukla", gumik: "Gumík", korinek: "Kořínek" },
   mekky: { houbar: "Houbař", tapka: "Ťapka", nunik: "Ňuňík", dobik: "Ďobík", mesicek: "Měsíček", penicka: "Pěnička", venek: "Věnek", betka: "Bětka", zaludik: "Žaludík", mechulka: "Mechulka" },
   pisky: { sycak: "Syčák", sysloun: "Sysloun", cvrcek: "Cvrček", zrnko: "Zrnko", kaktusik: "Kaktusík", palmik: "Palmík", slunicko: "Sluníčko", pisecnik: "Písečník", cecilka: "Cecilka", zuzu: "Zuzu" },
+  pristav: { snecek: "Šneček", cajka: "Čajka", supinka: "Šupinka", zralucek: "Žralůček", klepetak: "Klepeťák", muslicka: "Mušlička", "zuzu-medusa": "Žužu", cerinek: "Čeřínek", splouch: "Šplouch", kotvicka: "Kotvička" },
   hrom: { rachotik: "Rachotík", tygrik: "Tygřík", rarasek: "Rarášek", bubinek: "Bubínek", mracik: "Mračík", kamzik: "Kamzík", orlik: "Orlík", brumla: "Brumla", praporek: "Praporek", rorys: "Rorýs" },
   ohen: { zhavak: "Žhavák", rerisek: "Řeřišek", kresilek: "Křesílek", jerabinka: "Jeřabinka", pericko: "Peříčko", kerik: "Keřík", drimal: "Dřímal", oresak: "Ořešák", kourik: "Kouřík", serik: "Šeřík" }
 };
