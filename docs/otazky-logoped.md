@@ -11,6 +11,14 @@ Návrhy, které jsou ve hře na zkoušku a čekají na schválení.
 6. **Dvojhlásky** – houba, moucha, autobus, auto.
 7. **Věty** – Opice má ananas. · Ovce má ucho. · Au, to bolí!
 
+## Hláska K – nově ve hře (návrh podle karty)
+1. **Hláska K** – KAP, KVA, KE, KA (kapka, žabka, kašel).
+2. **Slabiky** – KA KO KU KE KY · AK OK UK · KA-KA, KO-KO.
+3. **Slova na začátku** – kolo, koza, kočka, klobouk, kostka, koláč, kapka.
+4. **Slova uprostřed a na konci** – oko, jablko, kakao, lokomotiva, mák, vlk, pták, buk.
+5. **Věty** – Kočka kouká na kolo. · Kapka kape. · Koza má koláč.
+- Hlídané záměny: K → T (tolo, točka, tapka), vynechané K. Je pořadí úrovní vhodné?
+
 ## Kouzelné zrcadlo
 - Animace „jazyk nahoru na hrbolek za horními zuby“ (boční řez + pohled zepředu) – sedí poloha pro L, T, D, N?
 

@@ -12,7 +12,7 @@ function novyProfil(jmeno) {
   return {
     id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", postava: "", drak: "", skin: "zeleny", koupeno: ["zeleny"], nosi: [],
     prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
-    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, limitVyprav: 2, delkaVypravy: "kratka", postupne: true, vytvoren: Date.now()
+    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, limitVyprav: 2, delkaVypravy: "kratka", postupne: true, fokus: [], volnyVyber: false, vytvoren: Date.now()
   };
 }
 let DB = { profily: [], aktivni: null, zvuk: true, hlasSovy: true };
@@ -44,6 +44,15 @@ function strop(p, id) {
   const pred = aktivni.filter(s => s.region === poradi[i - 1]);
   return Math.min(...pred.map(s => zvladnuto(p, s.id)));
 }
+// Odemknout vše: každá hláska s obsahem (kromě zapečetěných) se začne učit, ostrovy se neodemykají
+// postupně a dítě si na mapě může vybrat libovolnou úroveň. Dosažené úrovně se nemění.
+function odemkniVse(p) {
+  SOUNDS.forEach(s => { if (maObsah(s.id) && stav(p, s.id) === "spi") p.hlasky[s.id] = "uci"; });
+  p.postupne = false; p.volnyVyber = true; uloz();
+}
+// Hlásky, které dospělý vybral pro výpravy (prázdné = výprava se sestaví ze všech cvičených hlásek)
+function fokus(p) { return (p.fokus || []).filter(id => maObsah(id) && (stav(p, id) === "uci" || stav(p, id) === "mistr")); }
+
 // úroveň, kterou dítě opravdu hraje (0 = ostrov je zatím zamčený)
 function hratelnaUroven(p, id) { return Math.max(0, Math.min(uroven(p, id), strop(p, id), SOUND[id].levels.length)); }
 // který ostrov a úroveň je potřeba zvládnout, aby se odemkla další úroveň hlásky id

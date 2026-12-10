@@ -236,7 +236,8 @@ function detailKraje(p, r) {
     return `<div class="hlaska ${st}"><b>${esc(s.label)}</b><span>${esc(s.name)}</span><small>${popis}</small>
       ${st === "uci" && !zam && maObsah(s.id) ? `<div class="hvezdy">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(k => `<i class="${k < lv ? "plna" : k === lv ? "ted" : ""}"></i>`).join("")}</div>
       ${radekPostupu(p, s.id)}
-      <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}</div>`;
+      <button class="btn mini" data-trenink="${s.id}" ${spi ? "disabled" : ""}>${spi ? "Drak spí" : "Trénovat"}</button>` : ""}
+      ${p.volnyVyber && maObsah(s.id) && (st === "uci" || st === "mistr") && !spi ? `<div class="vyber-urovne"><small>Vyber si úroveň:</small>${s.levels.map((L, i) => `<button class="btn mini ghost" data-trenink="${s.id}" data-lvl="${i + 1}" title="${esc(L.name)}">${i + 1}. ${esc(L.name)}</button>`).join("")}</div>` : ""}</div>`;
   }).join("")}</div>`;
 }
 // nově odkrytá místa (poprvé živá) – vrátí jejich id a zapíše je jako odkrytá
@@ -320,7 +321,7 @@ OBR.mapa = () => {
   $("#plavba").focus({ preventScroll: true });
   $("#mZpet").onclick = () => obrazovka("vesnice");
   $("#mCela").onclick = () => { SND.click(); obrazovka("mapaCela"); };
-  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink }); if (e.target.id === "plDomu") obrazovka("vesnice"); };
+  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink, lvl: +b.dataset.lvl || 0 }); if (e.target.id === "plDomu") obrazovka("vesnice"); };
 };
 
 /* mapa – celé souostroví najednou */
@@ -384,7 +385,7 @@ OBR.mapaCela = () => {
     $("#mDetail").hidden = false; $("#mDetail").innerHTML = detailKraje(p, REGIONS.find(x => x.id === b.dataset.r));
     $("#mDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
-  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink }); };
+  $("#mDetail").onclick = e => { const b = e.target.closest("[data-trenink]"); if (b) obrazovka("vyprava", { trenink: b.dataset.trenink, lvl: +b.dataset.lvl || 0 }); };
 };
 
 /* sestavení výpravy */
@@ -393,15 +394,20 @@ function krokPro(p, id, lvl, hra) {
   return Object.assign({ id, lvl, game: hra || L.game, biome: BIOM[kraj(id).kind], tip: L.tip || s.tip }, L, hra ? { game: hra } : {});
 }
 function sestavVypravu(p) {
-  const uci = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "uci" && hratelnaUroven(p, s.id) >= 1);
-  const mistri = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "mistr");
+  // když dospělý vybral, co se má trénovat, výprava bere jen tyto hlásky
+  const f = fokus(p), vybrane = s => !f.length || f.includes(s.id);
+  let uci = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "uci" && hratelnaUroven(p, s.id) >= 1);
+  let mistri = SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) === "mistr");
+  if (uci.some(vybrane) || mistri.some(vybrane)) { uci = uci.filter(vybrane); mistri = mistri.filter(vybrane); }
   const kroky = [{ game: Math.random() < 0.5 ? "dech" : "zrcadlo", rozcvicka: true }];
   let hl = uci.filter(s => s.id !== "VOK"); if (!hl.length) hl = uci;
   hl = hl.sort(() => Math.random() - 0.5).slice(0, 2);
   hl.forEach(s => kroky.push(krokPro(p, s.id, hratelnaUroven(p, s.id))));
-  if (mistri.length) { const m = nahoda(mistri); kroky.push(krokPro(p, m.id, 3 + Math.floor(Math.random() * 3))); }
-  else { const o = uci.find(s => !hl.includes(s)); if (o) kroky.push(krokPro(p, o.id, hratelnaUroven(p, o.id))); else if (hl[0] && hratelnaUroven(p, hl[0].id) > 1) kroky.push(krokPro(p, hl[0].id, hratelnaUroven(p, hl[0].id) - 1)); }
-  if (hl[0]) { const lv = Math.max(hratelnaUroven(p, hl[0].id), 1); kroky.push(Object.assign(krokPro(p, hl[0].id, lv), { game: "musle" })); }
+  if (!hl.length && mistri.length) { hl = [nahoda(mistri)]; kroky.push(krokPro(p, hl[0].id, SOUND[hl[0].id].levels.length)); }
+  if (mistri.length) { const m = nahoda(mistri); kroky.push(krokPro(p, m.id, Math.min(SOUND[m.id].levels.length, 3 + Math.floor(Math.random() * 3)))); }
+  else { const o = uci.find(s => !hl.includes(s)); if (o) kroky.push(krokPro(p, o.id, hratelnaUroven(p, o.id))); else if (hl[0] && hratelnaUroven(p, hl[0].id) > 1) kroky.push(krokPro(p, hl[0].id, hratelnaUroven(p, hl[0].id) - 1));
+    else if (hl[0]) { const lv = Math.max(hratelnaUroven(p, hl[0].id), 1), g = SOUND[hl[0].id].levels[lv - 1].game; kroky.push(krokPro(p, hl[0].id, lv, g === "krystal" ? "souboj" : g === "souboj" ? "krystal" : null)); } }
+  if (hl[0]) { const lv = stav(p, hl[0].id) === "mistr" ? SOUND[hl[0].id].levels.length : Math.max(hratelnaUroven(p, hl[0].id), 1); kroky.push(Object.assign(krokPro(p, hl[0].id, lv), { game: "musle" })); }
   // delší výprava: další cvičení hlásek (střídá aktuální a předchozí úroveň, ať se opakuje i zvládnuté)
   const navic = { kratka: 0, delsi: 2, dlouha: 4 }[p.delkaVypravy] || 0;
   for (let k = 0; k < navic && uci.length; k++) {
@@ -421,7 +427,7 @@ function sestavVypravu(p) {
 /* výprava */
 OBR.vyprava = async arg => {
   const p = profil();
-  const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, Math.max(1, hratelnaUroven(p, arg.trenink)))] : sestavVypravu(p);
+  const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, arg.lvl || Math.max(1, hratelnaUroven(p, arg.trenink)))] : sestavVypravu(p);
   const zpravy = []; let zisk = 0;
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="xZpet">← Domů</button><h1 id="xNadpis"></h1><div class="kroky" id="xKroky"></div></div><div id="xHra"></div></section>`;
   $("#xZpet").onclick = () => obrazovka("vesnice");
@@ -536,6 +542,13 @@ OBR.rodice = () => {
       <td><select data-stav="${s.id}">${Object.keys(stavy).filter(k => maObsah(s.id) || k === "spi" || k === "zapec").map(k => `<option value="${k}" ${stav(p, s.id) === k ? "selected" : ""}>${stavy[k]}</option>`).join("")}</select></td>
       <td>${maObsah(s.id) ? `<select data-lvl="${s.id}">${Array.from({ length: s.levels.length }, (_, i) => i + 1).map(l => `<option ${uroven(p, s.id) === l ? "selected" : ""}>${l}</option>`).join("")}</select>` : "–"}</td>
       <td>${p.mistrKandidat[s.id] ? `<button class="btn mini gold" data-mistr="${s.id}">Potvrdit Mistra</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
+    <div class="panel"><h2>Co trénovat</h2>
+      <p class="mala">Když dítě už základy umí, odemkněte vše a vyberte jen hlásky, které se mají cvičit – např. jen K. Vybraná hláska, která spí, se tím začne učit.</p>
+      <div class="radek"><button class="btn gold" id="rOdemkni">🔓 Odemknout vše</button>${stav(p, "VOK") === "uci" ? '<button class="btn ghost" id="rZaklady">Samohlásky už umí (Mistr)</button>' : ""}</div>
+      <p class="mala">Na výpravách trénovat:</p>
+      <div class="volby" id="rFokus"><label class="chip"><input type="checkbox" data-fokus="" ${fokus(p).length ? "" : "checked"}> Vše, co se učí (automaticky)</label>${SOUNDS.filter(s => maObsah(s.id) && stav(p, s.id) !== "zapec").map(s => `<label class="chip"><input type="checkbox" data-fokus="${s.id}" ${fokus(p).includes(s.id) ? "checked" : ""}> ${esc(s.name)}</label>`).join("")}</div>
+      <label class="chip"><input type="checkbox" id="rVolny" ${p.volnyVyber ? "checked" : ""}> Volný výběr úrovně na mapě (dítě si u ostrova vybere kteroukoli úroveň)</label>
+      <p class="mala" id="rFokusMsg"></p></div>
     <div class="panel"><h2>Hrdina a pravidla</h2>
       <label>Jméno hrdiny<input id="rJm" value="${esc(p.jmeno)}" maxlength="16"></label>
       <label>Jméno draka<input id="rDr" value="${esc(p.drak)}" maxlength="14"></label>
@@ -557,6 +570,22 @@ OBR.rodice = () => {
   $("#rPr").value = p.prisnost; $("#rLimN").value = String(limitVyprav(p)); $("#rDelka").value = p.delkaVypravy || "kratka"; $("#rDech").value = p.citlivostDechu || "vysoka";
   $("#rExp").value = exportKod(p);
   $("#rZpet").onclick = () => { brana = false; obrazovka("vesnice"); };
+  $("#rOdemkni").onclick = () => { odemkniVse(p); OBR.rodice(); };
+  if ($("#rZaklady")) $("#rZaklady").onclick = () => { p.hlasky.VOK = "mistr"; delete p.mistrKandidat.VOK; uloz(); OBR.rodice(); };
+  $("#rFokus").onchange = e => {
+    const c = e.target; if (!c.matches("[data-fokus]")) return;
+    const id = c.dataset.fokus;
+    if (!id) { p.fokus = []; }
+    else {
+      p.fokus = (p.fokus || []).filter(x => x !== id); if (c.checked) p.fokus.push(id);
+      // vybraná spící hláska se začne učit
+      if (c.checked && stav(p, id) === "spi") p.hlasky[id] = "uci";
+    }
+    uloz(); OBR.rodice();
+    const f = fokus(p), zam = f.filter(x => stav(p, x) === "uci" && hratelnaUroven(p, x) === 0);
+    $("#rFokusMsg").textContent = zam.length ? `Pozor: ${zam.map(x => SOUND[x].name).join(", ")} je kvůli postupnému odemykání zatím zamčená – vypněte ho dole nebo klikněte na Odemknout vše.` : f.length ? "Výpravy budou jen na: " + f.map(x => SOUND[x].name).join(", ") + " ✔" : "";
+  };
+  $("#rVolny").onchange = e => { p.volnyVyber = e.target.checked; uloz(); };
   document.querySelectorAll("[data-stav]").forEach(s => s.onchange = () => { p.hlasky[s.dataset.stav] = s.value; uloz(); });
   document.querySelectorAll("[data-lvl]").forEach(s => s.onchange = () => { p.uroven[s.dataset.lvl] = +s.value; p.dobreDny[s.dataset.lvl] = []; uloz(); });
   document.querySelectorAll("[data-mistr]").forEach(b => b.onclick = () => { p.hlasky[b.dataset.mistr] = "mistr"; delete p.mistrKandidat[b.dataset.mistr]; uloz(); OBR.rodice(); });

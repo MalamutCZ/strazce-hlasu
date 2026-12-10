@@ -10,9 +10,9 @@ Hra doplňuje logopedickou terapii, nenahrazuje ji. Obsah (karty hlásek) schval
 - Prolog: sova Ozvěnka, líhnutí draka dechem, pojmenování draka, Kouzelné zrcadlo.
 - Vesnice se sovou, mapa souostroví (11 krajů, šedé ostrovy se barví podle postupu), Kniha tvorů.
 - Denní výpravy sestavené automaticky (rozcvička, hlavní hlásky, opakování, Kouzelná mušle), limit 2 za den.
-- Hlásky s obsahem: samohlásky, L, B, V – každá 5 úrovní (hláska, slabiky, slova, slova uprostřed, věty).
+- Hlásky s obsahem: samohlásky, L, B, V, K – každá 5 úrovní (hláska, slabiky, slova, slova uprostřed, věty).
 - Minihry: Dračí dech (mikrofon), Kouzelné zrcadlo (kamera), Krystal hlásky, Souboj s obludou, Kouzelná slova a Trubadúrova věta (rozpoznávání řeči Google), Kouzelná mušle (nahrávání).
-- Pro rodiče (⚙): stavy hlásek, úrovně, zapečetěné hlásky, přísnost, denní limit, Dračí deník, nahrávky, záloha kódem, více profilů.
+- Pro rodiče (⚙): Co trénovat (odemknout vše, výběr hlásek pro výpravy, volný výběr úrovně na mapě), stavy hlásek, úrovně, zapečetěné hlásky, přísnost, denní limit, Dračí deník, nahrávky, záloha kódem, více profilů.
 
 Hraje se v Chromu. Mikrofon a kamera vyžadují povolení v prohlížeči; bez nich hru ovládá dospělý tlačítky.
 

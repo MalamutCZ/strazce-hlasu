@@ -570,3 +570,6 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 .tecky-dny i{width:14px;height:14px;border-radius:50%;border:2px solid var(--leather);background:#e9dcbc}
 .tecky-dny i.plna{background:radial-gradient(circle at 35% 35%,#c9ffe8,#2fd39a)}
 .postup-konec{margin:8px auto;padding:8px 14px;background:#fffaf0aa;border-radius:12px;max-width:480px}
+/* volný výběr úrovně u ostrova */
+.vyber-urovne{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.vyber-urovne small{width:100%}

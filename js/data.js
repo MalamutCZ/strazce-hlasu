@@ -153,7 +153,19 @@ const SOUNDS = [
   { id: "P", label: "P", name: "Hláska P", region: "bazina" }, { id: "M", label: "M", name: "Hláska M", region: "bazina" },
   { id: "T", label: "T", name: "Hláska T", region: "kovarna" }, { id: "D", label: "D", name: "Hláska D", region: "kovarna" }, { id: "N", label: "N", name: "Hláska N", region: "kovarna" },
   { id: "J", label: "J", name: "Hláska J", region: "lava" }, { id: "F", label: "F", name: "Hláska F", region: "vitr" },
-  { id: "K", label: "K", name: "Hláska K", region: "jeskyne" }, { id: "G", label: "G", name: "Hláska G", region: "jeskyne" }, { id: "H", label: "H", name: "Hláska H", region: "jeskyne" }, { id: "CH", label: "CH", name: "Hláska CH", region: "jeskyne" },
+  {
+    // Návrh podle karty hlásky K – čeká na schválení logopedem (schůzka 8. 1. 2027).
+    id: "K", label: "K", name: "Hláska K", region: "jeskyne", monster: "kapka",
+    tip: "Špičku jazyka schovej dolů za zuby, zadní část jazyka zvedni – kape to jako voda v jeskyni: kap, kap.",
+    levels: [
+      { name: "Hláska K", game: "krystal", items: [["KAP", 3], ["KVA", 3], ["KE", 3], ["KA", 3]], tip: "Špička jazyka dole za zuby! Kapka v jeskyni: kap, kap. Žabka: kva-kva. Kašel: ke-ke." },
+      { name: "Slabiky", game: "souboj", items: [["KA", 2], ["KO", 2], ["KU", 2], ["KE", 2], ["KY", 2], ["AK", 2], ["OK", 2], ["UK", 2], ["KA-KA", 2], ["KO-KO", 2]], tip: "Špička jazyka zůstává dole, zvedá se zadní část jazyka." },
+      { name: "Slova na začátku", game: "slova", words: [["kolo", "🚲"], ["koza", "🐐"], ["kočka", "🐱"], ["klobouk", "🎩"], ["kostka", "🎲"], ["koláč", "🥧"], ["kapka", "💧"]], sus: { kolo: ["tolo", "olo"], koza: ["toza", "oza"], kočka: ["točka", "tota", "očka"], kostka: ["tostka", "tosta"], kapka: ["tapka", "tapta"], koláč: ["toláč"] } },
+      { name: "Slova uprostřed a na konci", game: "slova", words: [["oko", "👁️"], ["jablko", "🍎"], ["kakao", "☕"], ["lokomotiva", "🚂"], ["mák", "🌺"], ["vlk", "🐺"], ["pták", "🐦"], ["buk", "🌳"]], sus: { oko: ["oto", "oo"], jablko: ["jablto"], kakao: ["tatao"], pták: ["ptát"], vlk: ["vlt"] } },
+      { name: "Věty", game: "vety", sentences: [["Kočka kouká na kolo.", ["kočka", "kouká", "kolo"], "🐱🚲"], ["Kapka kape.", ["kapka", "kape"], "💧"], ["Koza má koláč.", ["koza", "koláč"], "🐐🥧"]] }
+    ]
+  },
+  { id: "G", label: "G", name: "Hláska G", region: "jeskyne" }, { id: "H", label: "H", name: "Hláska H", region: "jeskyne" }, { id: "CH", label: "CH", name: "Hláska CH", region: "jeskyne" },
   { id: "MEK", label: "Ď Ť Ň", name: "Měkké hlásky", region: "mekky" }, { id: "MEKC", label: "BĚ PĚ VĚ MĚ", name: "Měkčení", region: "mekky" },
   { id: "S", label: "S", name: "Hláska S", region: "pisky" }, { id: "Z", label: "Z", name: "Hláska Z", region: "pisky" }, { id: "C", label: "C", name: "Hláska C", region: "pisky" },
   { id: "Š", label: "Š", name: "Hláska Š", region: "pristav" }, { id: "Ž", label: "Ž", name: "Hláska Ž", region: "pristav" }, { id: "Č", label: "Č", name: "Hláska Č", region: "pristav" },
