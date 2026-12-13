@@ -213,13 +213,13 @@ function hraSlova(root, cfg, done) {
     <p class="velky" id="sTxt"></p>
     <div class="radek"><button class="btn ghost" id="sPosl"><i class="ik ik-ucho"></i> Poslechni</button><button class="btn big mikro" id="sMic"><i class="ik ik-mikrofon"></i> Řekni to</button></div>
     <p class="mala" id="sSlysel"></p>
-    ${rodicTlacitka(Rec.umi)}</div>`;
+    ${rodicTlacitka()}</div>`;
   const ukaz = () => {
     const u = ukoly[i]; pokus = 0;
     { const so = root.querySelector("#sObr"), f = !vety && SLOVA_OBR[u.t]; if (f) so.innerHTML = `<img class="obr-slova" src="img/slova/${f}.webp" alt="${esc(u.t)}">`; else so.textContent = u.obr; }
     root.querySelector("#sTxt").textContent = vety ? u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : u.t);
     root.querySelector("#sSlysel").textContent = "";
-    root.querySelector(".rodic").classList.toggle("skryte", Rec.umi);
+    // tlačítka pro dospělého jsou vidět vždy – dospělý může slovo potvrdit i bez rozpoznávání řeči
     setTimeout(() => Hlas.rekni(vety ? "Řekni: " + u.t : (cfg.rezim === "pojmenuj" ? "Co je na obrázku?" : "Řekni: " + u.t), 0.85), 300);
   };
   const dalsi = uspech => {
@@ -245,7 +245,6 @@ function hraSlova(root, cfg, done) {
     pokus++;
     if (v === "skoro") Hlas.rekni("Skoro! Ještě jednou. " + (SOUND[cfg.id].tip || ""));
     else Hlas.rekni(pokus >= 2 ? "Zkusíme to s tatínkem nebo maminkou." : "Ještě jednou, poslouchám.");
-    if (pokus >= 2) root.querySelector(".rodic").classList.remove("skryte");
   };
   root.querySelector(".rodic").onclick = e => { const r = e.target.closest("[data-r]"); if (!r) return; if (r.dataset.r === "ok") dalsi(true); else { pokus++; Hlas.rekni("Zkus to ještě jednou."); if (pokus >= 3) dalsi(false); } };
   if (!ukoly.length) { setTimeout(() => done({ ok: 0, celkem: 0 }), 10); return () => {}; }
