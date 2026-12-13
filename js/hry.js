@@ -188,9 +188,18 @@ function hraKarty(root, cfg, done) {
 }
 
 /* ---------- Kouzelná slova a věty (rozpoznávání řeči) ---------- */
+// Slova úrovně: vlastní slova (s obrázkem) + slova ze slovníku hlásky podle pozice (cfg.pool).
+// Výběr 5 slov na kolo je náhodný, takže větší zásoba = víc různého trénování.
+function slovaKroku(cfg) {
+  const z = (cfg.words || []).slice(), bylo = new Set(z.map(w => w[0].toLowerCase())), b = (typeof SLOVNIK !== "undefined" && SLOVNIK[cfg.id]) || {};
+  (cfg.pool || []).forEach(k => (b[k] || []).forEach(w => { const c = w.toLowerCase(); if (!bylo.has(c)) { bylo.add(c); z.push([w, ""]); } }));
+  return z;
+}
 function hraSlova(root, cfg, done) {
   const vety = cfg.game === "vety";
-  const zdroj = vety ? cfg.sentences.map(s => ({ t: s[0], klic: s[1], obr: s[2] })) : cfg.words.map(w => ({ t: w[0], obr: w[1], sus: (cfg.sus || {})[w[0]] || [] }));
+  let zdroj = vety ? cfg.sentences.map(s => ({ t: s[0], klic: s[1], obr: s[2] })) : slovaKroku(cfg).map(w => ({ t: w[0], obr: w[1] || "💬", sus: (cfg.sus || {})[w[0]] || [] }));
+  // „Co je na obrázku?“ jde jen u slov, která mají obrázek
+  if (!vety && cfg.rezim === "pojmenuj") zdroj = zdroj.filter(x => SLOVA_OBR[x.t] || x.obr !== "💬");
   const ukoly = nahodne(zdroj.filter(x => slovoPovoleno(cfg.p, x.t)), vety ? 3 : 5);
   let i = 0, pokus = 0, ok = 0, chyb = 0;
   root.innerHTML = `<div class="hra slova">
@@ -240,7 +249,7 @@ function hraSlova(root, cfg, done) {
 
 /* ---------- Kouzelná mušle (nahraj a poslechni si) ---------- */
 function hraMusle(root, cfg, done) {
-  const zdroj = (cfg.words || cfg.items || []).map(x => x[0]).filter(t => slovoPovoleno(cfg.p, t));
+  const zdroj = (cfg.words ? slovaKroku(cfg) : cfg.items || []).map(x => x[0]).filter(t => slovoPovoleno(cfg.p, t));
   const slova = nahodne(zdroj, 2);
   let i = 0, posledni = null, ok = 0;
   root.innerHTML = `<div class="hra musle">

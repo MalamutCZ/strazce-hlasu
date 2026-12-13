@@ -98,6 +98,43 @@ const SOUND_RX = {
   K: /k/i, G: /g/i, T: /t/i, D: /d/i, N: /n/i, S: /s/i, Z: /z/i, C: /c(?!h)/i, "Š": /š/i, "Ž": /ž/i, "Č": /č/i
 };
 
+// Návodné věty pro hlásky, jejichž úrovně se sestavují ze slovníku (návrh – čeká na logopeda)
+const TIPY_NAVRH = {
+  P: "Rty pevně k sobě a pak je pusť – pá! Bez hlasu, jako když praskne bublinka.",
+  M: "Rty k sobě a bzuč nosem – mmm, jako když je něco dobré.",
+  T: "Špička jazyka ťukne za horní zuby – t, t, jako hodiny.",
+  D: "Špička jazyka ťukne za horní zuby a hrdlo bzučí – d, d.",
+  N: "Špička jazyka za horní zuby a bzuč nosem – nnn.",
+  J: "Úsměv, jazyk se opře o patro a hlas zní – jjj, jako začátek slova jé.",
+  F: "Horní zuby lehce na spodní ret a foukej bez hlasu jako vítr – fff.",
+  G: "Jako K, ale s hlasem: špička jazyka dole, zadní část nahoru a hrdlo bzučí – g.",
+  H: "Dýchni teplý vzduch, jako když zamlžíš zrcátko – hhh.",
+  CH: "Zadní část jazyka nahoru a foukej drsný vzduch jako zimní vítr – chchch.",
+  MEK: "Špička jazyka dole za zuby, hřbet jazyka přitiskni nahoru na patro – ťi, ďi, ňi.",
+  S: "Zuby skoro u sebe, úsměv, špička jazyka dole za zuby a syč jako had – sss.",
+  Z: "Jako S, ale s hlasem – bzučí to jako včelka: zzz.",
+  C: "Špička jazyka ťukne a hned syčí – c, c, jako když cvrnkáš.",
+  "Š": "Pusinka dopředu jako trubka, jazyk nahoru a šumí to jako vlny – ššš.",
+  "Ž": "Jako Š, ale s hlasem – bzučí to jako brouček: žžž.",
+  "Č": "Pusinka dopředu, jazyk ťukne nahoru a hned šumí – č, č, jako vláček.",
+  R: "Špička jazyka nahoru za zuby a nech ji drnčet jako motorku – drrr.",
+  "Ř": "Jazyk drnčí jako u R, ale pusinka je jako u Ž – tři, dřevo."
+};
+// Sestaví úrovně hlásky ze slovníku: slabiky → krátká slova → slova podle pozice → shluky.
+function navrh(s) {
+  const b = (typeof SLOVNIK !== "undefined" && SLOVNIK[s.id]) || null;
+  if (!b) return s;
+  const L = [], kus = (a, n) => (a || []).slice(0, n);
+  if (b.otevrene) L.push({ name: s.id === "MEK" ? "Měkké slabiky" : "Hláska " + s.label, game: "krystal", items: b.otevrene.map(x => [x, b.otevrene.length > 5 ? 1 : 2]) });
+  const sl = kus(b.slabiky3, 5).concat(kus(b.zavrene, 5)).concat(kus(b.slabiky3, 15).slice(5));
+  if (sl.length) L.push({ name: "Slabiky", game: "souboj", items: sl.slice(0, 12).map(x => [x, 1]) });
+  [["kratka", "Krátká slova"], ["zacatek", "Slova na začátku"], ["uprostred", "Slova uprostřed"], ["konec", "Slova na konci"],
+   ["slabikotvorne", "R místo samohlásky"], ["shluky", "Shluky"]].forEach(([k, n]) => {
+    if ((b[k] || []).length >= 3) L.push({ name: n, game: "slova", pool: [k], words: [] });
+  });
+  return Object.assign({ tip: TIPY_NAVRH[s.id] || "", levels: L, navrh: true }, s);
+}
+
 const SOUNDS = [
   {
     id: "VOK", label: "A E I O U", name: "Samohlásky", region: "ozveny", monster: "zelik",
@@ -108,11 +145,11 @@ const SOUNDS = [
       // 15 dvojic samohlásek (každá samohláska 6×, žádná dvojice se neopakuje)
       { name: "Dvojice", game: "souboj", items: [["A-E", 1], ["O-U", 1], ["I-A", 1], ["E-O", 1], ["U-I", 1], ["A-O", 1], ["E-I", 1], ["O-A", 1], ["U-E", 1], ["I-O", 1], ["A-U", 1], ["E-U", 1], ["O-I", 1], ["U-A", 1], ["I-E", 1]], tip: "Dvě hlásky za sebou a mezi nimi pusa změní tvar: A dokořán – E úsměv." },
       { name: "Řady", game: "souboj", items: [["A-E-I-O-U", 2], ["AU", 2], ["OU", 2], ["Á-A", 2], ["Ú-U", 2]], tip: "Dlouhou hlásku tahej jako vláček: ÚÚÚ. Krátká je jen ťuk." },
-      { name: "Slova", game: "slova", words: [["oko", "👁️"], ["okno", "🪟"], ["opice", "🐒"], ["ovce", "🐑"], ["ucho", "👂"], ["ananas", "🍍"], ["iglú", "🛖"]] },
+      { name: "Slova", game: "slova", pool: ["zacatek"], words: [["oko", "👁️"], ["okno", "🪟"], ["opice", "🐒"], ["ovce", "🐑"], ["ucho", "👂"], ["ananas", "🍍"], ["iglú", "🛖"]] },
       // jen slova s opravdu dlouhou samohláskou (á, é, í/ý, ó, ú/ů)
       { name: "Dlouhé hlásky", game: "slova", words: [["dům", "🏠"], ["kůň", "🐴"], ["dým", "💨"], ["banán", "🍌"], ["kabát", "🧥"], ["motýl", "🦋"], ["sůl", "🧂"], ["váza", "🏺"]], tip: "Dlouhou hlásku tahej jako vláček: důůům." },
       // dvojhlásky AU a OU zvlášť
-      { name: "Dvojhlásky", game: "slova", words: [["houba", "🍄"], ["moucha", "🪰"], ["autobus", "🚌"], ["auto", "🚗"]], tip: "AU a OU: pusa jede z jednoho tvaru do druhého, plynule bez zastavení." },
+      { name: "Dvojhlásky", game: "slova", pool: ["dvojhlasky"], words: [["houba", "🍄"], ["moucha", "🪰"], ["autobus", "🚌"], ["auto", "🚗"]], tip: "AU a OU: pusa jede z jednoho tvaru do druhého, plynule bez zastavení." },
       { name: "Věty", game: "vety", sentences: [["Opice má ananas.", ["opice", "ananas"], "🐒🍍"], ["Ovce má ucho.", ["ovce", "ucho"], "🐑👂"], ["Au, to bolí!", ["au", "bolí"], "🤕"]] }
     ]
   },
@@ -122,9 +159,12 @@ const SOUNDS = [
     levels: [
       { name: "Hláska L", game: "krystal", items: [["LÁ", 3], ["LÉ", 3]], tip: "Brada stojí. Otevři pusu, nic neříkej, zvedni jazyk na hrbolek – a teď LÁ!" },
       { name: "Slabiky", game: "souboj", items: [["LÁ", 2], ["LÍ", 2], ["LO", 2], ["LU", 2], ["LA-LA", 2], ["AL", 2]], tip: "Jazyk nahoru na hrbolek. Když ho nezvedneš, zkus to znovu." },
-      { name: "Slova na začátku", game: "slova", words: [["lev", "🦁"], ["lampa", "🪔"], ["list", "🍃"], ["lano", "🪢"], ["loď", "⛵"], ["lupa", "🔍"], ["lama", "🦙"]], sus: { lampa: ["jampa", "ampa"], lev: ["jev"], lama: ["jama", "ama"], lano: ["jano"], list: ["jist"] } },
-      { name: "Slova uprostřed a na konci", game: "slova", words: [["kolo", "🚲"], ["pila", "🪚"], ["jablko", "🍎"], ["balón", "🎈"], ["tulipán", "🌷"], ["motýl", "🦋"], ["anděl", "👼"], ["sůl", "🧂"]], sus: { kolo: ["kojo", "koo"], pila: ["pija", "pia"] } },
-      { name: "Věty", game: "vety", sentences: [["Lev má lampu.", ["lev", "lampu"], "🦁🪔"], ["Lama má balón.", ["lama", "balón"], "🦙🎈"], ["Motýl letí.", ["motýl", "letí"], "🦋"]] }
+      { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["lev", "🦁"], ["lampa", "🪔"], ["list", "🍃"], ["lano", "🪢"], ["loď", "⛵"], ["lupa", "🔍"], ["lama", "🦙"]], sus: { lampa: ["jampa", "ampa"], lev: ["jev"], lama: ["jama", "ama"], lano: ["jano"], list: ["jist"] } },
+      { name: "Slova uprostřed a na konci", game: "slova", pool: ["uprostred", "konec"], words: [["kolo", "🚲"], ["pila", "🪚"], ["jablko", "🍎"], ["balón", "🎈"], ["tulipán", "🌷"], ["motýl", "🦋"], ["anděl", "👼"], ["sůl", "🧂"]], sus: { kolo: ["kojo", "koo"], pila: ["pija", "pia"] } },
+      { name: "Věty", game: "vety", sentences: [["Lev má lampu.", ["lev", "lampu"], "🦁🪔"], ["Lama má balón.", ["lama", "balón"], "🦙🎈"], ["Motýl letí.", ["motýl", "letí"], "🦋"]] },
+      // Navíc ze slovníku (návrh – čeká na logopeda): přidáno na konec, aby se neposunul dosažený postup
+      { name: "Krátká slova", game: "slova", pool: ["kratka"], words: [] },
+      { name: "Shluky", game: "slova", pool: ["shluky"], words: [] }
     ]
   },
   {
@@ -133,9 +173,12 @@ const SOUNDS = [
     levels: [
       { name: "Hláska B", game: "krystal", items: [["BUM", 3], ["B", 3], ["BO", 3], ["BA", 3]], tip: "Rty pevně zavři a s hlasem otevři. Ruka na krku – musí to bzučet." },
       { name: "Slabiky", game: "souboj", items: [["BIM", 2], ["BE", 2], ["BU", 2], ["ABA", 2], ["OBO", 2], ["OU", 2]], tip: "U BIM na konci zavři pusu na M." },
-      { name: "Slova na začátku", game: "slova", words: [["banán", "🍌"], ["bota", "👢"], ["buben", "🥁"], ["balón", "🎈"], ["bublina", "🫧"], ["babička", "👵"]], sus: { banán: ["panán", "manán"], bota: ["pota", "mota"], buben: ["puben"] } },
-      { name: "Slova uprostřed", game: "slova", words: [["kabát", "🧥"], ["obálka", "✉️"], ["robot", "🤖"], ["kobylka", "🦗"], ["žabka", "🐸"]], sus: { kabát: ["kapát"], robot: ["ropot"] } },
-      { name: "Věty", game: "vety", sentences: [["Bobík má balón.", ["balón"], "🐶🎈"], ["Babička má banán.", ["babička", "banán"], "👵🍌"], ["Bum, bác, buben!", ["buben"], "🥁"]] }
+      { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["banán", "🍌"], ["bota", "👢"], ["buben", "🥁"], ["balón", "🎈"], ["bublina", "🫧"], ["babička", "👵"]], sus: { banán: ["panán", "manán"], bota: ["pota", "mota"], buben: ["puben"] } },
+      { name: "Slova uprostřed", game: "slova", pool: ["uprostred"], words: [["kabát", "🧥"], ["obálka", "✉️"], ["robot", "🤖"], ["kobylka", "🦗"], ["žabka", "🐸"]], sus: { kabát: ["kapát"], robot: ["ropot"] } },
+      { name: "Věty", game: "vety", sentences: [["Bobík má balón.", ["balón"], "🐶🎈"], ["Babička má banán.", ["babička", "banán"], "👵🍌"], ["Bum, bác, buben!", ["buben"], "🥁"]] },
+      // Navíc ze slovníku (návrh – čeká na logopeda): přidáno na konec, aby se neposunul dosažený postup
+      { name: "Krátká slova", game: "slova", pool: ["kratka"], words: [] },
+      { name: "Shluky", game: "slova", pool: ["shluky"], words: [] }
     ]
   },
   {
@@ -144,15 +187,18 @@ const SOUNDS = [
     levels: [
       { name: "Hláska V šeptem", game: "krystal", items: [["ve", 3], ["vy", 3], ["va", 3]], tip: "Šeptem! Horní zuby lehce na spodní ret: ve, vy, va." },
       { name: "Slabiky nahlas", game: "souboj", items: [["VA", 2], ["VO", 2], ["VU", 2], ["AVA", 2], ["OVO", 2], ["VA-VA", 2]], tip: "Teď nahlas. Zuby na ret a bzučí to: vvv." },
-      { name: "Slova na začátku", game: "slova", words: [["voda", "💧"], ["vlak", "🚂"], ["vana", "🛁"], ["váza", "🏺"], ["vlk", "🐺"], ["vajíčko", "🥚"]], sus: { voda: ["boda", "oda"], vana: ["bana", "ana"], vlk: ["blk"], váza: ["báza", "áza"] } },
-      { name: "Slova uprostřed", game: "slova", words: [["sova", "🦉"], ["ovoce", "🍇"], ["kravata", "👔"], ["lavička", "🪑"]], sus: { sova: ["soba", "soa"] } },
-      { name: "Věty", game: "vety", sentences: [["Vlk vidí vodu.", ["vlk", "vodu"], "🐺💧"], ["Sova volá.", ["sova", "volá"], "🦉"], ["Vláček veze vodu.", ["vláček", "vodu"], "🚂💧"]] }
+      { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["voda", "💧"], ["vlak", "🚂"], ["vana", "🛁"], ["váza", "🏺"], ["vlk", "🐺"], ["vajíčko", "🥚"]], sus: { voda: ["boda", "oda"], vana: ["bana", "ana"], vlk: ["blk"], váza: ["báza", "áza"] } },
+      { name: "Slova uprostřed", game: "slova", pool: ["uprostred"], words: [["sova", "🦉"], ["ovoce", "🍇"], ["kravata", "👔"], ["lavička", "🪑"]], sus: { sova: ["soba", "soa"] } },
+      { name: "Věty", game: "vety", sentences: [["Vlk vidí vodu.", ["vlk", "vodu"], "🐺💧"], ["Sova volá.", ["sova", "volá"], "🦉"], ["Vláček veze vodu.", ["vláček", "vodu"], "🚂💧"]] },
+      // Navíc ze slovníku (návrh – čeká na logopeda): přidáno na konec, aby se neposunul dosažený postup
+      { name: "Krátká slova", game: "slova", pool: ["kratka"], words: [] },
+      { name: "Shluky", game: "slova", pool: ["shluky"], words: [] }
     ]
   },
-  // Další hlásky – obsah přibude v dalších verzích podle schválených karet.
-  { id: "P", label: "P", name: "Hláska P", region: "bazina" }, { id: "M", label: "M", name: "Hláska M", region: "bazina" },
-  { id: "T", label: "T", name: "Hláska T", region: "kovarna" }, { id: "D", label: "D", name: "Hláska D", region: "kovarna" }, { id: "N", label: "N", name: "Hláska N", region: "kovarna" },
-  { id: "J", label: "J", name: "Hláska J", region: "lava" }, { id: "F", label: "F", name: "Hláska F", region: "vitr" },
+  // Další hlásky: úrovně sestavené ze slovníku (js/slovnik.js) – návrh, čeká na schválení logopedem.
+  navrh({ id: "P", label: "P", name: "Hláska P", region: "bazina" }), navrh({ id: "M", label: "M", name: "Hláska M", region: "bazina" }),
+  navrh({ id: "T", label: "T", name: "Hláska T", region: "kovarna" }), navrh({ id: "D", label: "D", name: "Hláska D", region: "kovarna" }), navrh({ id: "N", label: "N", name: "Hláska N", region: "kovarna" }),
+  navrh({ id: "J", label: "J", name: "Hláska J", region: "lava" }), navrh({ id: "F", label: "F", name: "Hláska F", region: "vitr" }),
   {
     // Návrh podle karty hlásky K – čeká na schválení logopedem (schůzka 8. 1. 2027).
     id: "K", label: "K", name: "Hláska K", region: "jeskyne", monster: "kapka",
@@ -160,16 +206,19 @@ const SOUNDS = [
     levels: [
       { name: "Hláska K", game: "krystal", items: [["KAP", 3], ["KVA", 3], ["KE", 3], ["KA", 3]], tip: "Špička jazyka dole za zuby! Kapka v jeskyni: kap, kap. Žabka: kva-kva. Kašel: ke-ke." },
       { name: "Slabiky", game: "souboj", items: [["KA", 2], ["KO", 2], ["KU", 2], ["KE", 2], ["KY", 2], ["AK", 2], ["OK", 2], ["UK", 2], ["KA-KA", 2], ["KO-KO", 2]], tip: "Špička jazyka zůstává dole, zvedá se zadní část jazyka." },
-      { name: "Slova na začátku", game: "slova", words: [["kolo", "🚲"], ["koza", "🐐"], ["kočka", "🐱"], ["klobouk", "🎩"], ["kostka", "🎲"], ["koláč", "🥧"], ["kapka", "💧"]], sus: { kolo: ["tolo", "olo"], koza: ["toza", "oza"], kočka: ["točka", "tota", "očka"], kostka: ["tostka", "tosta"], kapka: ["tapka", "tapta"], koláč: ["toláč"] } },
-      { name: "Slova uprostřed a na konci", game: "slova", words: [["oko", "👁️"], ["jablko", "🍎"], ["kakao", "☕"], ["lokomotiva", "🚂"], ["mák", "🌺"], ["vlk", "🐺"], ["pták", "🐦"], ["buk", "🌳"]], sus: { oko: ["oto", "oo"], jablko: ["jablto"], kakao: ["tatao"], pták: ["ptát"], vlk: ["vlt"] } },
-      { name: "Věty", game: "vety", sentences: [["Kočka kouká na kolo.", ["kočka", "kouká", "kolo"], "🐱🚲"], ["Kapka kape.", ["kapka", "kape"], "💧"], ["Koza má koláč.", ["koza", "koláč"], "🐐🥧"]] }
+      { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["kolo", "🚲"], ["koza", "🐐"], ["kočka", "🐱"], ["klobouk", "🎩"], ["kostka", "🎲"], ["koláč", "🥧"], ["kapka", "💧"]], sus: { kolo: ["tolo", "olo"], koza: ["toza", "oza"], kočka: ["točka", "tota", "očka"], kostka: ["tostka", "tosta"], kapka: ["tapka", "tapta"], koláč: ["toláč"] } },
+      { name: "Slova uprostřed a na konci", game: "slova", pool: ["uprostred", "konec"], words: [["oko", "👁️"], ["jablko", "🍎"], ["kakao", "☕"], ["lokomotiva", "🚂"], ["mák", "🌺"], ["vlk", "🐺"], ["pták", "🐦"], ["buk", "🌳"]], sus: { oko: ["oto", "oo"], jablko: ["jablto"], kakao: ["tatao"], pták: ["ptát"], vlk: ["vlt"] } },
+      { name: "Věty", game: "vety", sentences: [["Kočka kouká na kolo.", ["kočka", "kouká", "kolo"], "🐱🚲"], ["Kapka kape.", ["kapka", "kape"], "💧"], ["Koza má koláč.", ["koza", "koláč"], "🐐🥧"]] },
+      // Navíc ze slovníku (návrh – čeká na logopeda): přidáno na konec, aby se neposunul dosažený postup
+      { name: "Krátká slova", game: "slova", pool: ["kratka"], words: [] },
+      { name: "Shluky", game: "slova", pool: ["shluky"], words: [] }
     ]
   },
-  { id: "G", label: "G", name: "Hláska G", region: "jeskyne" }, { id: "H", label: "H", name: "Hláska H", region: "jeskyne" }, { id: "CH", label: "CH", name: "Hláska CH", region: "jeskyne" },
-  { id: "MEK", label: "Ď Ť Ň", name: "Měkké hlásky", region: "mekky" }, { id: "MEKC", label: "BĚ PĚ VĚ MĚ", name: "Měkčení", region: "mekky" },
-  { id: "S", label: "S", name: "Hláska S", region: "pisky" }, { id: "Z", label: "Z", name: "Hláska Z", region: "pisky" }, { id: "C", label: "C", name: "Hláska C", region: "pisky" },
-  { id: "Š", label: "Š", name: "Hláska Š", region: "pristav" }, { id: "Ž", label: "Ž", name: "Hláska Ž", region: "pristav" }, { id: "Č", label: "Č", name: "Hláska Č", region: "pristav" },
-  { id: "R", label: "R", name: "Hláska R", region: "hrom" }, { id: "Ř", label: "Ř", name: "Hláska Ř", region: "ohen" }
+  navrh({ id: "G", label: "G", name: "Hláska G", region: "jeskyne" }), navrh({ id: "H", label: "H", name: "Hláska H", region: "jeskyne" }), navrh({ id: "CH", label: "CH", name: "Hláska CH", region: "jeskyne" }),
+  navrh({ id: "MEK", label: "Ď Ť Ň", name: "Měkké hlásky", region: "mekky" }), { id: "MEKC", label: "BĚ PĚ VĚ MĚ", name: "Měkčení", region: "mekky" },
+  navrh({ id: "S", label: "S", name: "Hláska S", region: "pisky" }), navrh({ id: "Z", label: "Z", name: "Hláska Z", region: "pisky" }), navrh({ id: "C", label: "C", name: "Hláska C", region: "pisky" }),
+  navrh({ id: "Š", label: "Š", name: "Hláska Š", region: "pristav" }), navrh({ id: "Ž", label: "Ž", name: "Hláska Ž", region: "pristav" }), navrh({ id: "Č", label: "Č", name: "Hláska Č", region: "pristav" }),
+  navrh({ id: "R", label: "R", name: "Hláska R", region: "hrom" }), navrh({ id: "Ř", label: "Ř", name: "Hláska Ř", region: "ohen" })
 ];
 const SOUND = Object.fromEntries(SOUNDS.map(s => [s.id, s]));
 
