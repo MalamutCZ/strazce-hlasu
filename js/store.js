@@ -3,22 +3,33 @@ const KEY = "strazce-v1";
 const dnes = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
 function noveHlasky() {
-  // Výchozí stav je opatrný: samohlásky se cvičí, ostatní hlásky spí, dokud je neodemkne dospělý.
+  // Výchozí stav: všechny hlásky, které mají obsah, se cvičí (odemčeno vše). Bez obsahu spí.
+  // Dospělý může hlásku v nastavení uspat nebo zapečetit.
   const st = {};
-  SOUNDS.forEach(s => { st[s.id] = s.id === "VOK" ? "uci" : "spi"; });
+  SOUNDS.forEach(s => { st[s.id] = maObsah(s.id) ? "uci" : "spi"; });
   return st;
 }
 function novyProfil(jmeno) {
   return {
     id: "p" + Date.now().toString(36), jmeno: jmeno || "Hrdina", postava: "", drak: "", skin: "zeleny", koupeno: ["zeleny"], nosi: [],
     prolog: false, hlasky: noveHlasky(), uroven: {}, dobreDny: {}, mistrKandidat: {},
-    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, limitVyprav: 2, delkaVypravy: "kratka", postupne: true, fokus: [], volnyVyber: false, vytvoren: Date.now()
+    smaragdy: 0, xp: 0, dny: {}, historie: [], chyceno: {}, prisnost: "mirna", citlivostDechu: "vysoka", limit: true, limitVyprav: 2, delkaVypravy: "kratka", postupne: false, fokus: [], volnyVyber: true, odemceno: 3, vytvoren: Date.now()
   };
 }
 let DB = { profily: [], aktivni: null, zvuk: true, hlasSovy: true };
 function nacti() {
   try { DB = Object.assign(DB, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-  DB.profily = (DB.profily || []).map(p => Object.assign(novyProfil(), p, { hlasky: Object.assign(noveHlasky(), p.hlasky || {}) }));
+  // Jednorázově (13. 12. 2026, kvůli zkoušení): u starších profilů odemknout všechny hlásky a ostrovy
+  // a zrušit zapečetění. Dosažené úrovně se nemění. Zapečetit se dá znovu v nastavení pro rodiče.
+  DB.profily = (DB.profily || []).map(p => {
+    const n = Object.assign(novyProfil(), p, { hlasky: Object.assign(noveHlasky(), p.hlasky || {}) });
+    if ((p.odemceno || 0) < 3) {
+      SOUNDS.forEach(z => { if (n.hlasky[z.id] === "zapec") n.hlasky[z.id] = maObsah(z.id) ? "uci" : "spi"; });
+      odemkniVse(n); n.odemceno = 3;
+    }
+    return n;
+  });
+  uloz();
 }
 function uloz() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
 function profil() { return DB.profily.find(p => p.id === DB.aktivni) || null; }

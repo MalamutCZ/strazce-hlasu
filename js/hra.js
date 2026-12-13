@@ -79,8 +79,8 @@ OBR.novy = () => {
   const vlastni = SOUNDS.filter(s => maObsah(s.id));
   V().innerHTML = `<section class="panel uzky"><h1>Nový hrdina</h1>
     <label>Jak se hrdina jmenuje? (stačí přezdívka)<input id="nJm" maxlength="16" autocomplete="off"></label>
-    <h2>Pro dospělého</h2><p class="mala">Zapněte jen hlásky, které má dítě podle logopeda doma cvičit. Ostatní zůstanou spát. Dají se kdykoli změnit v nastavení (ozubené kolo nahoře).</p>
-    <div class="volby">${vlastni.map(s => `<label class="chip"><input type="checkbox" data-uci="${s.id}" ${s.id === "VOK" ? "checked" : ""}> ${esc(s.name)}</label>`).join("")}</div>
+    <h2>Pro dospělého</h2><p class="mala">Zapnuté hlásky se cvičí a jejich ostrovy jsou odemčené. Hlásky, které dítě zatím cvičit nemá, odškrtněte – budou spát. Dá se kdykoli změnit v nastavení (ozubené kolo nahoře).</p>
+    <div class="volby">${vlastni.map(s => `<label class="chip"><input type="checkbox" data-uci="${s.id}" checked> ${esc(s.name)}</label>`).join("")}</div>
     <p class="mala">Zakázané hlásky (logoped je zatím zakázal – nepoužijí se ani ve slovech):</p>
     <div class="volby">${SOUNDS.filter(s => s.id !== "VOK").map(s => `<label class="chip"><input type="checkbox" data-zak="${s.id}"> ${esc(s.label)}</label>`).join("")}</div>
     <p class="mala">Rozpoznávání slov posílá hlas dítěte do služby Google (Chrome). Pokud nesouhlasíte, slova bude potvrzovat dospělý.</p>
