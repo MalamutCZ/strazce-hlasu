@@ -144,9 +144,15 @@ function hraKarty(root, cfg, done) {
   drawDragon(root.querySelector("#kHero"), cfg.p.skin);
   if (souboj) drawMon(root.querySelector("#kMon"), mon);
   const srdce = () => { if (!souboj) return; const c = Math.min(max, 8), f = hp / max * c; root.querySelector("#kHp").innerHTML = Array.from({ length: c }, (_, k) => heartSVG(Math.max(0, Math.min(1, f - k)))).join(""); };
+  // Nápověda patří k právě cvičené hlásce: položka může mít vlastní návod (3. prvek), jinak platí návod úrovně.
+  // Na začátku nové hlásky sova návod nahlas přečte (u první karty vždy).
+  const navod = it => it[2] || cfg.tip || SOUND[cfg.id].tip;
+  let rekla = -1;
   const kreslit = () => {
     const it = items[i];
     root.querySelector("#kW").textContent = it[0];
+    root.querySelector(".tip").innerHTML = `<i class="ik ik-sova"></i> ${esc(navod(it))}`;
+    if (n === 0 && rekla !== i && (it[2] || i === 0)) { rekla = i; setTimeout(() => Hlas.rekni(navod(it), 0.85), 350); }
     root.querySelector("#kT").innerHTML = Array.from({ length: it[1] }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("");
     if (!souboj) root.querySelector("#kFill").style.clipPath = `inset(${100 - ok / max * 100}% 0 0 0)`;
     srdce();
@@ -169,7 +175,7 @@ function hraKarty(root, cfg, done) {
   let konec = false;
   root.querySelector(".rodic").onclick = e => {
     const r = e.target.closest("[data-r]"); if (!r || konec) return;
-    if (r.dataset.r === "znovu") { znovu++; Hlas.rekni("Zkus to ještě jednou."); root.querySelector("#kKarta").classList.add("tres"); setTimeout(() => root.querySelector("#kKarta").classList.remove("tres"), 400); return; }
+    if (r.dataset.r === "znovu") { znovu++; Hlas.rekni("Zkus to ještě jednou. " + (items[i] && items[i][2] ? items[i][2] : "")); root.querySelector("#kKarta").classList.add("tres"); setTimeout(() => root.querySelector("#kKarta").classList.remove("tres"), 400); return; }
     ok++; n++; hp--; pripis(cfg.p, 1); SND.coin(); jiskry(root.querySelector("#kKarta"), 8);
     if (souboj) strela();
     if (n >= items[i][1]) { i++; n = 0; }

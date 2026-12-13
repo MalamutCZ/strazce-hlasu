@@ -120,12 +120,19 @@ const TIPY_NAVRH = {
   R: "Špička jazyka nahoru za zuby a nech ji drnčet jako motorku – drrr.",
   "Ř": "Jazyk drnčí jako u R, ale pusinka je jako u Ž – tři, dřevo."
 };
+const MEK_SAMOTNE = [
+  ["Ť", 3, "Ť – špička jazyka dole za zuby, hřbet jazyka ťukne nahoru na patro: ť, ť."],
+  ["Ď", 3, "Ď – stejně jako Ť, ale s hlasem: ď, ď."],
+  ["Ň", 3, "Ň – hřbet jazyka přitiskni na patro a bzuč nosem: ňňň."]
+];
 // Sestaví úrovně hlásky ze slovníku: slabiky → krátká slova → slova podle pozice → shluky.
 function navrh(s) {
   const b = (typeof SLOVNIK !== "undefined" && SLOVNIK[s.id]) || null;
   if (!b) return s;
   const L = [], kus = (a, n) => (a || []).slice(0, n);
-  if (b.otevrene) L.push({ name: s.id === "MEK" ? "Měkké slabiky" : "Hláska " + s.label, game: "krystal", items: b.otevrene.map(x => [x, b.otevrene.length > 5 ? 1 : 2]) });
+  // úroveň 1: nejdřív hláska samotná (návod + 3× zkusit), pak otevřené slabiky
+  const samotne = s.id === "MEK" ? MEK_SAMOTNE : [[s.label, 3, s.label + " – " + (TIPY_NAVRH[s.id] || "").replace(/^./, c => c.toLowerCase())]];
+  if (b.otevrene) L.push({ name: s.id === "MEK" ? "Měkké hlásky" : "Hláska " + s.label, game: "krystal", items: samotne.concat(b.otevrene.map(x => [x, b.otevrene.length > 5 ? 1 : 2])) });
   const sl = kus(b.slabiky3, 5).concat(kus(b.zavrene, 5)).concat(kus(b.slabiky3, 15).slice(5));
   if (sl.length) L.push({ name: "Slabiky", game: "souboj", items: sl.slice(0, 12).map(x => [x, 1]) });
   [["kratka", "Krátká slova"], ["zacatek", "Slova na začátku"], ["uprostred", "Slova uprostřed"], ["konec", "Slova na konci"],
@@ -140,8 +147,14 @@ const SOUNDS = [
     id: "VOK", label: "A E I O U", name: "Samohlásky", region: "ozveny", monster: "zelik",
     tip: "A – pusa dokořán jako zívající lev. I – velký úsměv. O – kolečko. U – pusinka.",
     levels: [
-      // 15 samohlásek po jedné, promíchaně (každá 3×)
-      { name: "Samohlásky", game: "krystal", items: [["A", 1], ["O", 1], ["I", 1], ["U", 1], ["E", 1], ["O", 1], ["A", 1], ["U", 1], ["I", 1], ["E", 1], ["U", 1], ["A", 1], ["E", 1], ["I", 1], ["O", 1]], tip: "Ukaž pusou tvar: A dokořán, E malý úsměv, I velký úsměv, O kolečko, U pusinka." },
+      // Každá samohláska zvlášť: sova řekne návod k tomuto písmenku, dítě ho zkusí 3× samotné, pak další písmenko.
+      { name: "Samohlásky", game: "krystal", items: [
+        ["A", 3, "A – otevři pusu dokořán jako zívající lev: ááá."],
+        ["E", 3, "E – pusa trochu otevřená a malý úsměv: ééé."],
+        ["I", 3, "I – velký úsměv, zuby skoro u sebe: ííí."],
+        ["O", 3, "O – rty udělají kolečko: óóó."],
+        ["U", 3, "U – rty našpul do pusinky jako na pusu: úúú."]
+      ], tip: "Ukaž pusou tvar: A dokořán, E malý úsměv, I velký úsměv, O kolečko, U pusinka." },
       // 15 dvojic samohlásek (každá samohláska 6×, žádná dvojice se neopakuje)
       { name: "Dvojice", game: "souboj", items: [["A-E", 1], ["O-U", 1], ["I-A", 1], ["E-O", 1], ["U-I", 1], ["A-O", 1], ["E-I", 1], ["O-A", 1], ["U-E", 1], ["I-O", 1], ["A-U", 1], ["E-U", 1], ["O-I", 1], ["U-A", 1], ["I-E", 1]], tip: "Dvě hlásky za sebou a mezi nimi pusa změní tvar: A dokořán – E úsměv." },
       { name: "Řady", game: "souboj", items: [["A-E-I-O-U", 2], ["AU", 2], ["OU", 2], ["Á-A", 2], ["Ú-U", 2]], tip: "Dlouhou hlásku tahej jako vláček: ÚÚÚ. Krátká je jen ťuk." },
@@ -157,7 +170,7 @@ const SOUNDS = [
     id: "L", label: "L", name: "Hláska L", region: "lava", monster: "lavoun",
     tip: "Brada stojí! Otevři pusu, zvedni jazyk na hrbolek a teprve pak LÁ.",
     levels: [
-      { name: "Hláska L", game: "krystal", items: [["LÁ", 3], ["LÉ", 3]], tip: "Brada stojí. Otevři pusu, nic neříkej, zvedni jazyk na hrbolek – a teď LÁ!" },
+      { name: "Hláska L", game: "krystal", items: [["L", 3, "L – brada stojí, jazyk zvedni na hrbolek za horními zuby a zpívej: lll."], ["LÁ", 3], ["LÉ", 3]], tip: "Brada stojí. Otevři pusu, nic neříkej, zvedni jazyk na hrbolek – a teď LÁ!" },
       { name: "Slabiky", game: "souboj", items: [["LÁ", 2], ["LÍ", 2], ["LO", 2], ["LU", 2], ["LA-LA", 2], ["AL", 2]], tip: "Jazyk nahoru na hrbolek. Když ho nezvedneš, zkus to znovu." },
       { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["lev", "🦁"], ["lampa", "🪔"], ["list", "🍃"], ["lano", "🪢"], ["loď", "⛵"], ["lupa", "🔍"], ["lama", "🦙"]], sus: { lampa: ["jampa", "ampa"], lev: ["jev"], lama: ["jama", "ama"], lano: ["jano"], list: ["jist"] } },
       { name: "Slova uprostřed a na konci", game: "slova", pool: ["uprostred", "konec"], words: [["kolo", "🚲"], ["pila", "🪚"], ["jablko", "🍎"], ["balón", "🎈"], ["tulipán", "🌷"], ["motýl", "🦋"], ["anděl", "👼"], ["sůl", "🧂"]], sus: { kolo: ["kojo", "koo"], pila: ["pija", "pia"] } },
@@ -171,7 +184,7 @@ const SOUNDS = [
     id: "B", label: "B", name: "Hláska B", region: "bazina", monster: "bublak",
     tip: "Rty pevně zavři a s hlasem otevři. Ruku na krk – bzučí to?",
     levels: [
-      { name: "Hláska B", game: "krystal", items: [["BUM", 3], ["B", 3], ["BO", 3], ["BA", 3]], tip: "Rty pevně zavři a s hlasem otevři. Ruka na krku – musí to bzučet." },
+      { name: "Hláska B", game: "krystal", items: [["B", 3, "B – rty pevně zavři a s hlasem je otevři. Ruka na krku – musí to bzučet."], ["BUM", 3], ["BO", 3], ["BA", 3]], tip: "Rty pevně zavři a s hlasem otevři. Ruka na krku – musí to bzučet." },
       { name: "Slabiky", game: "souboj", items: [["BIM", 2], ["BE", 2], ["BU", 2], ["ABA", 2], ["OBO", 2], ["OU", 2]], tip: "U BIM na konci zavři pusu na M." },
       { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["banán", "🍌"], ["bota", "👢"], ["buben", "🥁"], ["balón", "🎈"], ["bublina", "🫧"], ["babička", "👵"]], sus: { banán: ["panán", "manán"], bota: ["pota", "mota"], buben: ["puben"] } },
       { name: "Slova uprostřed", game: "slova", pool: ["uprostred"], words: [["kabát", "🧥"], ["obálka", "✉️"], ["robot", "🤖"], ["kobylka", "🦗"], ["žabka", "🐸"]], sus: { kabát: ["kapát"], robot: ["ropot"] } },
@@ -204,7 +217,7 @@ const SOUNDS = [
     id: "K", label: "K", name: "Hláska K", region: "jeskyne", monster: "kapka",
     tip: "Špičku jazyka schovej dolů za zuby, zadní část jazyka zvedni – kape to jako voda v jeskyni: kap, kap.",
     levels: [
-      { name: "Hláska K", game: "krystal", items: [["KAP", 3], ["KVA", 3], ["KE", 3], ["KA", 3]], tip: "Špička jazyka dole za zuby! Kapka v jeskyni: kap, kap. Žabka: kva-kva. Kašel: ke-ke." },
+      { name: "Hláska K", game: "krystal", items: [["K", 3, "K – špičku jazyka schovej dolů za zuby, zadní část jazyka zvedni: k, k, jako kapka."], ["KAP", 3], ["KVA", 3], ["KE", 3], ["KA", 3]], tip: "Špička jazyka dole za zuby! Kapka v jeskyni: kap, kap. Žabka: kva-kva. Kašel: ke-ke." },
       { name: "Slabiky", game: "souboj", items: [["KA", 2], ["KO", 2], ["KU", 2], ["KE", 2], ["KY", 2], ["AK", 2], ["OK", 2], ["UK", 2], ["KA-KA", 2], ["KO-KO", 2]], tip: "Špička jazyka zůstává dole, zvedá se zadní část jazyka." },
       { name: "Slova na začátku", game: "slova", pool: ["zacatek"], words: [["kolo", "🚲"], ["koza", "🐐"], ["kočka", "🐱"], ["klobouk", "🎩"], ["kostka", "🎲"], ["koláč", "🥧"], ["kapka", "💧"]], sus: { kolo: ["tolo", "olo"], koza: ["toza", "oza"], kočka: ["točka", "tota", "očka"], kostka: ["tostka", "tosta"], kapka: ["tapka", "tapta"], koláč: ["toláč"] } },
       { name: "Slova uprostřed a na konci", game: "slova", pool: ["uprostred", "konec"], words: [["oko", "👁️"], ["jablko", "🍎"], ["kakao", "☕"], ["lokomotiva", "🚂"], ["mák", "🌺"], ["vlk", "🐺"], ["pták", "🐦"], ["buk", "🌳"]], sus: { oko: ["oto", "oo"], jablko: ["jablto"], kakao: ["tatao"], pták: ["ptát"], vlk: ["vlt"] } },
