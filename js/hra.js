@@ -425,10 +425,48 @@ function sestavVypravu(p) {
 }
 
 /* výprava */
+/* Návod před cvičením hlásky: jak se písmenko říká. Sova návod přečte, dítě si ho může pustit znovu,
+   poslechnout si, jak hláska zní, a pak pokračuje do cvičení. U skupin (samohlásky, Ť Ď Ň) má každé písmenko svůj návod. */
+function navodyHlasky(id) {
+  const s = SOUND[id], prvni = (s.levels && s.levels[0] && s.levels[0].items) || [];
+  const vlastni = prvni.filter(x => x[2]).map(x => ({ h: x[0], t: x[2] }));
+  return vlastni.length ? vlastni : [{ h: s.label, t: s.tip }];
+}
+function navodHlasky(root, p, id) {
+  return new Promise(hotovo => {
+    const s = SOUND[id], n = navodyHlasky(id), vic = n.length > 1;
+    let ted = 0;
+    root.innerHTML = `<div class="panel stred navod">
+      <h2>Jak se to říká: ${esc(s.name)}</h2>
+      <div class="navod-pismena">${n.map((x, i) => `<button class="karta navod-p" data-p="${i}"><span class="w">${esc(x.h)}</span></button>`).join("")}</div>
+      <p class="tip" id="navTip"></p>
+      <div class="radek"><button class="btn ghost" id="navCti"><i class="ik ik-sova"></i> Přečti návod</button><button class="btn ghost" id="navZni"><i class="ik ik-ucho"></i> Jak to zní</button>${vic ? `<button class="btn" id="navDal">Další písmenko ▶</button>` : ""}</div>
+      <p class="mala">Ukaž pusou, jak se hláska tvoří, a zkus ji spolu s dítětem. Pak se jde cvičit.</p>
+      <button class="btn big green" id="navOk">Rozumím, jdeme cvičit ▶</button></div>`;
+    // vybere písmenko, ukáže jeho návod a sova ho přečte
+    const vyber = i => {
+      ted = i;
+      root.querySelectorAll(".navod-p").forEach((b, k) => b.classList.toggle("vybrane", k === i));
+      root.querySelector("#navTip").innerHTML = `<i class="ik ik-sova"></i> ${esc(n[i].t)}`;
+      const d = root.querySelector("#navDal"); if (d) d.hidden = i >= n.length - 1;
+      Hlas.rekni(n[i].t, 0.85);
+    };
+    root.onclick = e => {
+      const pis = e.target.closest("[data-p]");
+      if (pis) vyber(+pis.dataset.p);
+      else if (e.target.closest("#navCti")) Hlas.rekni(n[ted].t, 0.85);
+      else if (e.target.closest("#navZni")) Hlas.rekni(n[ted].h, 0.6);
+      else if (e.target.closest("#navDal")) vyber(Math.min(ted + 1, n.length - 1));
+      else if (e.target.closest("#navOk")) { root.onclick = null; Hlas.zticha(); hotovo(); }
+    };
+    setTimeout(() => vyber(0), 300);
+  });
+}
+
 OBR.vyprava = async arg => {
   const p = profil();
   const kroky = arg && arg.trenink ? [krokPro(p, arg.trenink, arg.lvl || Math.max(1, hratelnaUroven(p, arg.trenink)))] : sestavVypravu(p);
-  const zpravy = []; let zisk = 0;
+  const zpravy = [], vysvetleno = new Set(); let zisk = 0;
   V().innerHTML = `<section><div class="lista"><button class="btn ghost" id="xZpet">← Domů</button><h1 id="xNadpis"></h1><div class="kroky" id="xKroky"></div></div><div id="xHra"></div></section>`;
   $("#xZpet").onclick = () => obrazovka("vesnice");
   const kreslKroky = i => $("#xKroky").innerHTML = kroky.map((k, j) => `<i class="${j < i ? "ok" : j === i ? "ted" : ""}"></i>`).join("");
@@ -447,6 +485,8 @@ OBR.vyprava = async arg => {
     const kr = k.id ? kraj(k.id).id : null, b = document.body;
     if (kr && KRAJ_POZADI.includes(kr)) { b.style.setProperty("--kraj", `url(../img/kraje/${kr}.webp)`); b.classList.add("ma-kraj"); } // cesta v url() se počítá od css/style.css
     else { b.style.removeProperty("--kraj"); b.classList.remove("ma-kraj"); }
+    // Než se hláska začne cvičit, nejdřív si vysvětlíme, jak se říká (jednou za výpravu u každé hlásky)
+    if (k.id && !vysvetleno.has(k.id)) { vysvetleno.add(k.id); await navodHlasky($("#xHra"), p, k.id); if (document.body.dataset.obr !== "vyprava") return; }
     const v = await new Promise(ok => { uklid = HRY[k.game]($("#xHra"), Object.assign({ p }, k), ok); });
     ukliď();
     if (k.id && k.game !== "musle") zpravy.push(...zapisVysledek(p, k.id, k.lvl, v.ok, v.celkem));

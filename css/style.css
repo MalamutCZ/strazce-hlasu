@@ -573,3 +573,10 @@ body.ma-kraj .dech-scena{background:var(--kraj) center 70%/cover no-repeat}
 /* volný výběr úrovně u ostrova */
 .vyber-urovne{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .vyber-urovne small{width:100%}
+
+/* Návod před cvičením hlásky */
+.navod{max-width:820px;margin:0 auto}
+.navod-pismena{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.navod .karta.navod-p{padding:8px 22px;min-width:0;cursor:pointer;font:inherit;color:inherit}
+.navod .karta.navod-p .w{font-size:clamp(36px,5vw,56px)}
+.navod .karta.navod-p.vybrane{outline:4px solid #2fd39a;outline-offset:3px}
